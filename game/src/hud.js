@@ -42,12 +42,14 @@ function buildHUD() {
   }).setOrigin(1, 0).setDepth(20);
 
   // --- boss bar (hidden until a boss spawns) ---
-  h.bossBack = scene.add.image(640, 168, 'bar').setTint(0x1a0a2e).setDisplaySize(520, 16).setDepth(20).setVisible(false);
-  h.bossFill = scene.add.image(640, 168, 'bar').setTint(0xff2e4a).setDisplaySize(520, 16).setDepth(21).setVisible(false);
-  h.bossText = scene.add.text(640, 144, 'VOID LEVIATHAN', {
+  // Label sits fully above the bar with a clear gap (label glyph bottom
+  // ~153, bar top 174); previously y=144 put it touching the bar top.
+  h.bossBack = scene.add.image(640, 182, 'bar').setTint(0x1a0a2e).setDisplaySize(520, 16).setDepth(20).setVisible(false);
+  h.bossFill = scene.add.image(640, 182, 'bar').setTint(0xff2e4a).setDisplaySize(520, 16).setDepth(21).setVisible(false);
+  h.bossText = scene.add.text(640, 140, 'VOID LEVIATHAN', {
     fontFamily: 'Arial Black, Arial', fontSize: '18px', color: '#ff5a6a',
   }).setOrigin(0.5, 0).setDepth(20).setVisible(false);
-  h.bossPhase = scene.add.text(1160, 144, 'PHASE 1 OF 2', {
+  h.bossPhase = scene.add.text(1160, 140, 'PHASE 1 OF 2', {
     fontFamily: 'Arial Black, Arial', fontSize: '16px', color: '#ffd24a',
   }).setOrigin(1, 0).setDepth(20).setVisible(false);
 
@@ -208,12 +210,16 @@ function showToast(text) {
 function spawnDamageNumber(x, y, n, isCrit) {
   var h = G.hud; if (!h) return;
   var scene = G.scene;
-  var txt = scene.add.text(x, y, '' + n, {
+  // Small random offset per number so two hits at the same spot never
+  // stack into one unreadable blob (e.g. "48"+"48" reading as "4848").
+  var jx = x + (Math.random() * 28 - 14);
+  var jy = y + (Math.random() * 12 - 6);
+  var txt = scene.add.text(jx, jy, '' + n, {
     fontFamily: 'Arial Black, Arial', fontSize: isCrit ? '26px' : '19px',
     color: isCrit ? '#ffd24a' : '#ffffff', stroke: '#000000', strokeThickness: 4,
   }).setOrigin(0.5).setDepth(25);
   scene.tweens.add({
-    targets: txt, y: y - 44, alpha: 0, duration: 650,
+    targets: txt, y: jy - 44, alpha: 0, duration: 650,
     onComplete: function () { txt.destroy(); },
   });
 }

@@ -22,13 +22,13 @@ function rollDraftOptions() {
     w = WEAPONS[i];
     var owned = ownedWeapon(w.id);
     if (!owned && G.weapons.length < 8) opts.push({ kind: 'weapon', id: w.id, level: 1, name: w.name, icon: w.icon, desc: w.desc + ' (NEW)' });
-    else if (owned && owned.level < 5) opts.push({ kind: 'weapon', id: w.id, level: owned.level + 1, name: w.name, icon: w.icon, desc: w.desc + ' -> Lv' + (owned.level + 1) });
+    else if (owned && owned.level < 5) opts.push({ kind: 'weapon', id: w.id, level: owned.level + 1, name: w.name, icon: w.icon, desc: w.desc });
   }
   for (i = 0; i < PASSIVES.length; i++) {
     p = PASSIVES[i];
     var op = ownedPassive(p.id);
     if (!op && G.passives.length < 6) opts.push({ kind: 'passive', id: p.id, level: 1, name: p.name, icon: p.icon, desc: p.desc + ' (NEW)' });
-    else if (op && op.level < 5) opts.push({ kind: 'passive', id: p.id, level: op.level + 1, name: p.name, icon: p.icon, desc: p.desc + ' -> Lv' + (op.level + 1) });
+    else if (op && op.level < 5) opts.push({ kind: 'passive', id: p.id, level: op.level + 1, name: p.name, icon: p.icon, desc: p.desc });
   }
   // Shuffle and take 3; if the pool is empty, offer gold instead.
   for (i = opts.length - 1; i > 0; i--) {
@@ -70,7 +70,9 @@ function buildDraftCards(isArcana) {
       }).setOrigin(0.5).setDepth(42);
       var desc = scene.add.text(x, 465, opt.desc, {
         fontFamily: 'Arial', fontSize: '17px', color: '#cfe8ff', align: 'center',
-        wordWrap: { width: 210 },
+        // Inner card panel is ~185px wide: wrap at 180 so no line can ever
+        // reach the card edge (210 let 199px single lines overflow it).
+        wordWrap: { width: 180 },
       }).setOrigin(0.5).setDepth(42);
       var key = scene.add.text(x, 500, '[' + (i + 1) + ']', {
         fontFamily: 'Arial', fontSize: '16px', color: '#8fa8c8', align: 'center',
