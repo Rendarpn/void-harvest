@@ -41,16 +41,17 @@ function rollDraftOptions() {
 }
 
 var ARCANA_CARDS = [
-  { id: 'moon', name: 'ARCANA: MOON', icon: 'icon-moon', desc: '+50% combo window' },
-  { id: 'sun',  name: 'ARCANA: SUN',  icon: 'icon-sun',  desc: '+15% damage' },
-  { id: 'star', name: 'ARCANA: STAR', icon: 'icon-star', desc: '+10% crit chance' },
+  { id: 'moon', kind: 'arcana', name: 'MOON', icon: 'icon-moon', desc: '+50% combo window' },
+  { id: 'sun',  kind: 'arcana', name: 'SUN',  icon: 'icon-sun',  desc: '+15% damage' },
+  { id: 'star', kind: 'arcana', name: 'STAR', icon: 'icon-star', desc: '+10% crit chance' },
 ];
 
 function buildDraftCards(isArcana) {
   var scene = G.scene;
   closeDraftUI();
+  if (G.hud) hideBossBar();
   var dim = scene.add.image(640, 360, 'arena').setTint(0x000000).setAlpha(0.72).setDepth(40);
-  var title = scene.add.text(640, 92, isArcana ? 'ARCANA — CHOOSE ONE' : 'LEVEL UP — CHOOSE ONE', {
+  var title = scene.add.text(640, 150, isArcana ? 'ARCANA — CHOOSE ONE' : 'LEVEL UP — CHOOSE ONE', {
     fontFamily: 'Arial Black, Arial', fontSize: '34px', color: '#59f7ff',
   }).setOrigin(0.5).setDepth(41);
   var cards = isArcana ? ARCANA_CARDS.slice() : rollDraftOptions();
@@ -59,19 +60,19 @@ function buildDraftCards(isArcana) {
   for (var i = 0; i < 3; i++) {
     (function (opt, x) {
       var frame = scene.add.image(x, 360, 'cardframe').setDisplaySize(250, 400).setDepth(41);
-      var icon = scene.add.image(x, 290, opt.icon).setDisplaySize(120, 120).setDepth(42);
-      var name = scene.add.text(x, 400, opt.name, {
+      var icon = scene.add.image(x, 275, opt.icon).setDisplaySize(120, 120).setDepth(42);
+      var name = scene.add.text(x, 385, opt.name, {
         fontFamily: 'Arial Black, Arial', fontSize: '22px', color: '#ffd24a',
         align: 'center', wordWrap: { width: 220 },
       }).setOrigin(0.5).setDepth(42);
-      var lvl = scene.add.text(x, 448, opt.kind === 'gold' ? '' : 'Lv' + opt.level, {
+      var lvl = scene.add.text(x, 428, opt.level === undefined ? '' : 'Lv' + opt.level, {
         fontFamily: 'Arial', fontSize: '24px', color: '#ffffff', align: 'center',
       }).setOrigin(0.5).setDepth(42);
-      var desc = scene.add.text(x, 492, opt.desc, {
+      var desc = scene.add.text(x, 465, opt.desc, {
         fontFamily: 'Arial', fontSize: '17px', color: '#cfe8ff', align: 'center',
         wordWrap: { width: 210 },
       }).setOrigin(0.5).setDepth(42);
-      var key = scene.add.text(x, 552, '[' + (i + 1) + ']', {
+      var key = scene.add.text(x, 500, '[' + (i + 1) + ']', {
         fontFamily: 'Arial', fontSize: '16px', color: '#8fa8c8', align: 'center',
       }).setOrigin(0.5).setDepth(42);
       frame.setInteractive({ useHandCursor: true });
@@ -150,6 +151,7 @@ function closeDraftUI() {
   d.dim.destroy(); d.title.destroy();
   for (var i = 0; i < d.items.length; i++) d.items[i].destroy();
   G.draft = null;
+  if (G.bossActive && G.boss && G.hud) showBossBar();
 }
 
 // Called from the loop when a level-up is pending and play is running.

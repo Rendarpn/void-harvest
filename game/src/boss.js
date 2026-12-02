@@ -29,8 +29,8 @@ function damageBoss(dmg, isCrit) {
   var b = G.boss;
   if (!b) return;
   b.hp -= dmg;
-  b.flashT = 0.08;
-  b.sprite.setTintFill(0xffffff);
+  b.flashT = 0.05;
+  b.sprite.setTint(0xff6a6a); // red flash that keeps the sprite readable, never a white blob
   spawnDamageNumber(b.sprite.x + (Math.random() * 80 - 40), b.sprite.y - b.radius, Math.round(dmg), isCrit);
   if (b.phase === 1 && b.hp <= b.maxHp * 0.5) {
     b.phase = 2;
@@ -77,6 +77,7 @@ function killBoss() {
 function tickBoss(dt) {
   var b = G.boss;
   if (!b) return;
+  if (b.flashT > 0) { b.flashT -= dt; if (b.flashT <= 0) b.sprite.clearTint(); }
   var p = G.player;
   var dx = p.x - b.sprite.x, dy = p.y - b.sprite.y;
   var d = Math.hypot(dx, dy) || 1;

@@ -17,7 +17,7 @@ function preloadAssets() {
     'arena', 'hero-down', 'hero-up', 'hero-left', 'hero-right',
     'blob', 'spitter', 'dasher', 'brute', 'spiker', 'ghost', 'charger',
     'healer', 'splitter', 'wisp', 'elite', 'boss',
-    'gem', 'coin', 'chest', 'glow', 'slash', 'bolt', 'orb', 'crown',
+    'gem', 'coin', 'chest', 'glow', 'slash', 'bolt', 'orb', 'crown', 'bar',
     'icon-scythe', 'icon-wand', 'icon-blaze', 'icon-frost', 'icon-storm',
     'icon-orbit', 'icon-ember', 'icon-missile', 'icon-heart', 'icon-boots',
     'icon-magnet', 'icon-tome', 'icon-clover', 'icon-moon', 'icon-sun',

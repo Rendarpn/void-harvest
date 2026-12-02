@@ -346,6 +346,7 @@ function startRun() {
   if (G.boss) { G.boss.sprite.destroy(); }
   resetRun();
   if (G.player) G.player.setPosition(640, 380).clearTint().setVisible(true);
+  setHUDVisible(true);
   if (G.hud) { refreshTopHUD(); refreshXpBar(); refreshSlots(); hideBossBar(); }
   showToast('WAVE 1 — SURVIVE!');
 }

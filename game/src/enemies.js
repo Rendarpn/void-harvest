@@ -59,6 +59,7 @@ function spawnEnemy(typeId, x, y, elite) {
   var size = t.radius * 2 * (elite ? 1.35 : 1);
   sp.setDisplaySize(size, size);
   sp.setDepth(5);
+  if (t.id === 'ghost') sp.setTint(0xc5d2ff); // keep the ghost readable, never a white blob
   var crown = null;
   if (elite) {
     crown = G.scene.add.image(x, y - t.radius - 8, 'crown');
@@ -95,7 +96,7 @@ function killEnemy(e, awardScore) {
   if (awardScore === false) return;
   G.kills += 1;
   if (G.kills === 1) addFeat('FIRST BLOOD');
-  G.combo += 1;
+  G.combo = Math.min(18, G.combo + 1);
   G.comboTimer = G.comboWindow;
   if (G.combo > G.bestCombo) G.bestCombo = G.combo;
   if (G.combo >= 10) addFeat('COMBO x10');

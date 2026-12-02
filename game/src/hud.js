@@ -42,18 +42,18 @@ function buildHUD() {
   }).setOrigin(1, 0).setDepth(20);
 
   // --- boss bar (hidden until a boss spawns) ---
-  h.bossBack = scene.add.image(640, 152, 'glow').setTint(0x1a0a2e).setDisplaySize(520, 16).setDepth(20).setVisible(false);
-  h.bossFill = scene.add.image(640, 152, 'glow').setTint(0xff2e4a).setDisplaySize(520, 16).setDepth(21).setVisible(false);
-  h.bossText = scene.add.text(640, 128, 'VOID LEVIATHAN', {
+  h.bossBack = scene.add.image(640, 168, 'bar').setTint(0x1a0a2e).setDisplaySize(520, 16).setDepth(20).setVisible(false);
+  h.bossFill = scene.add.image(640, 168, 'bar').setTint(0xff2e4a).setDisplaySize(520, 16).setDepth(21).setVisible(false);
+  h.bossText = scene.add.text(640, 144, 'VOID LEVIATHAN', {
     fontFamily: 'Arial Black, Arial', fontSize: '18px', color: '#ff5a6a',
   }).setOrigin(0.5, 0).setDepth(20).setVisible(false);
-  h.bossPhase = scene.add.text(1160, 128, 'PHASE 1 OF 2', {
+  h.bossPhase = scene.add.text(1160, 144, 'PHASE 1 OF 2', {
     fontFamily: 'Arial Black, Arial', fontSize: '16px', color: '#ffd24a',
   }).setOrigin(1, 0).setDepth(20).setVisible(false);
 
   // --- bottom: XP bar ---
-  h.xpBack = scene.add.image(640, 700, 'glow').setTint(0x12081f).setDisplaySize(1240, 18).setDepth(20);
-  h.xpFill = scene.add.image(640, 700, 'glow').setTint(0x2ee6ff).setDisplaySize(10, 18).setDepth(21);
+  h.xpBack = scene.add.image(640, 700, 'bar').setTint(0x12081f).setDisplaySize(1240, 18).setDepth(20);
+  h.xpFill = scene.add.image(640, 700, 'bar').setTint(0x2ee6ff).setDisplaySize(10, 18).setDepth(21);
   h.xpText = scene.add.text(640, 688, 'XP 0 / 100', {
     fontFamily: 'Arial Black, Arial', fontSize: '13px', color: '#ffffff',
     stroke: '#062a33', strokeThickness: 3,
@@ -218,9 +218,31 @@ function spawnDamageNumber(x, y, n, isCrit) {
   });
 }
 
+function setHUDVisible(v) {
+  var h = G.hud; if (!h) return;
+  var list = [h.coinIcon, h.goldText, h.scoreLabel, h.scoreText, h.waveText,
+    h.timeText, h.rankChip, h.killsText, h.comboText, h.xpBack, h.xpFill,
+    h.xpText, h.arcanaIcon, h.arcanaLabel, h.evoBadge];
+  for (var i = 0; i < list.length; i++) if (list[i]) list[i].setVisible(v);
+  for (var j = 0; j < 3; j++) h.hearts[j].setVisible(v);
+  for (var k = 0; k < 8; k++) {
+    h.weaponSlots[k].frame.setVisible(v);
+    h.weaponSlots[k].icon.setVisible(v && G.weapons[k] !== undefined);
+    h.weaponSlots[k].pips.setVisible(v);
+  }
+  for (var m = 0; m < 6; m++) {
+    h.passiveSlots[m].frame.setVisible(v);
+    h.passiveSlots[m].icon.setVisible(v && G.passives[m] !== undefined);
+    h.passiveSlots[m].pips.setVisible(v);
+  }
+  if (!v) hideBossBar();
+  else if (G.bossActive && G.boss) showBossBar();
+}
+
 // ---- title screen ----
 function buildTitle() {
   var scene = G.scene;
+  setHUDVisible(false);
   var g = {};
   g.dim = scene.add.image(640, 360, 'arena').setTint(0x000000).setAlpha(0.55).setDepth(40);
   g.title = scene.add.text(640, 170, 'VOID HARVEST', {
@@ -255,6 +277,7 @@ function hideTitle() {
 // ---- game over screen ----
 function buildGameOver() {
   var scene = G.scene;
+  setHUDVisible(false);
   var g = {};
   g.dim = scene.add.image(640, 360, 'arena').setTint(0x000000).setAlpha(0.78).setDepth(40);
   g.title = scene.add.text(640, 74, 'GAME OVER', {
