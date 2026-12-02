@@ -21,9 +21,7 @@ function update(time, delta) {
   G.playerVy = (ky / len) * G.moveSpeed * (kx || ky ? 1 : 0);
   p.x = Math.max(50, Math.min(1230, p.x + G.playerVx * dt));
   p.y = Math.max(150, Math.min(600, p.y + G.playerVy * dt));
-  if (Math.abs(kx) > Math.abs(ky)) G.facing = kx > 0 ? 'right' : 'left';
-  else if (ky !== 0) G.facing = ky > 0 ? 'down' : 'up';
-  p.setTexture('hero-' + G.facing);
+  updateHeroFacing(kx, ky);
   p.setAngle(Math.sin(G.time * 6) * (kx || ky ? 2 : 0));
 
   // --- wave timer / intermission ---
@@ -80,6 +78,56 @@ function update(time, delta) {
 
   // --- level-up draft trigger ---
   maybeOpenDraft();
+}
+
+function aimTargetAlive(t) {
+  if (!t) return false;
+  if (t === G.boss) return !!G.bossActive && !!G.boss; // boss has no .type
+  return G.enemies.indexOf(t) >= 0;
+}
+
+// P2: the hero faces the attack — the nearest foe the auto-fire weapons
+// are shooting at — instead of the last movement key. faceLock (capture
+// only, VH_DEBUG.setFaceLock) forces one direction for a staged shot.
+// With no foe in range, movement direction decides, as before; with no
+// movement either, the last facing stands. The 30px stickiness keeps the
+// sprite from flickering when two foes are about equally near.
+function updateHeroFacing(kx, ky) {
+  var p = G.player;
+  if (G.faceLock) {
+    G.facing = G.faceLock;
+  } else {
+    var t = nearestEnemy(p.x, p.y, 700);
+    if (t) {
+      if (t.boss) t = G.boss; // stable identity (nearestEnemy builds a fresh wrapper)
+      var d = Math.hypot(t.sprite.x - p.x, t.sprite.y - p.y);
+      if (!aimTargetAlive(G.aimTarget) || (t !== G.aimTarget && d < G.aimDist - 30)) {
+        G.aimTarget = t; G.aimDist = d;
+      }
+      var at = G.aimTarget || t;
+      var dx = at.sprite.x - p.x, dy = at.sprite.y - p.y;
+      G.facing = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+      G.aimDist = Math.hypot(dx, dy);
+    } else {
+      G.aimTarget = null;
+      if (Math.abs(kx) > Math.abs(ky)) G.facing = kx > 0 ? 'right' : 'left';
+      else if (ky !== 0) G.facing = ky > 0 ? 'down' : 'up';
+    }
+  }
+  p.setTexture('hero-' + G.facing);
+}
+
+// P2: every enemy faces the hero — its target. The native art faces right
+// (dasher/charger are profile sprites), so flipX when the hero is on the
+// left; front-facing sprites mirror their asymmetric details (brute shield,
+// healer hands) the same way, and every sprite leans a few degrees toward
+// the hero so the turn reads even on symmetric bodies.
+function faceEnemy(e) {
+  var p = G.player, sp = e.sprite;
+  if (!p || !sp || !sp.active) return;
+  var dx = p.x - sp.x;
+  sp.setFlipX(dx < 0);
+  sp.setAngle(Math.max(-5, Math.min(5, dx * 0.02)));
 }
 
 function hTimeTick() {
@@ -180,6 +228,7 @@ function updateEnemies(dt) {
       sp.x += nx * e.speed * dt; sp.y += ny * e.speed * dt;
     }
     if (e.crown) e.crown.setPosition(sp.x, sp.y - e.radius - 8);
+    faceEnemy(e); // P2: turn toward the hero, every frame, every type
 
     // --- contact damage ---
     if (d < e.radius + PLAYER_RADIUS && e.hitCd <= 0) {
@@ -312,7 +361,7 @@ function gameOver() {
   // Clear the field visuals.
   for (var i = 0; i < G.enemies.length; i++) { if (G.enemies[i].crown) G.enemies[i].crown.destroy(); G.enemies[i].sprite.destroy(); }
   G.enemies = [];
-  if (G.boss) { G.boss.sprite.destroy(); G.boss = null; G.bossActive = false; }
+  if (G.boss) { if (G.boss.pupils) G.boss.pupils.forEach(function (pu) { pu.destroy(); }); G.boss.sprite.destroy(); G.boss = null; G.bossActive = false; }
   if (G.hud) hideBossBar();
   try {
     if (G.score > G.best) {
@@ -343,7 +392,7 @@ function startRun() {
     if (w.orbitSprites) w.orbitSprites.forEach(function (s) { s.destroy(); });
     if (w.auraSprite) w.auraSprite.destroy();
   }
-  if (G.boss) { G.boss.sprite.destroy(); }
+  if (G.boss) { if (G.boss.pupils) G.boss.pupils.forEach(function (pu) { pu.destroy(); }); G.boss.sprite.destroy(); }
   resetRun();
   if (G.player) G.player.setPosition(640, 380).clearTint().setVisible(true);
   setHUDVisible(true);

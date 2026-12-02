@@ -16,9 +16,21 @@ function spawnBoss() {
   // up from 230px (~18% in v1's 25%-of-frame render).
   sp.setDisplaySize(660, 660);
   sp.setDepth(6);
+  // P2: gaze pupils — two glowing slits that sit low in the Leviathan's
+  // eyes and track the hero (down at the hero below it, never a straight
+  // at-camera stare). Eye centres measured from boss.png (388x386):
+  // left (116,183), right (273,183) -> display offsets at 660px below.
+  // faceBoss() repositions them every tick; they are destroyed with the
+  // boss in killBoss / gameOver / startRun.
+  var pupils = [];
+  [[-133, -17], [134, -17]].forEach(function (off) {
+    var pu = scene.add.image(sp.x + off[0], sp.y + off[1], 'glow');
+    pu.setDisplaySize(14, 46); pu.setDepth(7); pu.setTint(0xff4dff); pu.setAlpha(0.95);
+    pupils.push(pu);
+  });
   G.boss = {
     sprite: sp, hp: hp, maxHp: hp, phase: 1, speed: BOSS.speed,
-    dmg: BOSS.dmg, radius: BOSS.radius,
+    dmg: BOSS.dmg, radius: BOSS.radius, pupils: pupils,
     burstCd: 2.5, summonCd: 5, hitCd: 0, flashT: 0,
   };
   G.bossActive = true;
@@ -53,6 +65,7 @@ function killBoss() {
   if (!b) return;
   burstParticles(b.sprite.x, b.sprite.y, 0xffd24a, 40);
   burstParticles(b.sprite.x, b.sprite.y, 0xb44dff, 30);
+  if (b.pupils) b.pupils.forEach(function (pu) { pu.destroy(); });
   b.sprite.destroy();
   G.boss = null;
   G.bossActive = false;
@@ -79,6 +92,29 @@ function killBoss() {
   }
 }
 
+// P2: the Leviathan faces the hero. The head tilts a few degrees toward
+// the hero's side (on top of the idle sway), and the gaze pupils shift
+// inside the eyes toward the hero — down when the hero is below the head,
+// sideways when the hero is off to one side — so the boss reads as
+// staring DOWN at the hero instead of out at the camera.
+var BOSS_EYES = [{ x: -133, y: -17 }, { x: 134, y: -17 }];
+function faceBoss(b) {
+  var p = G.player, sp = b.sprite;
+  if (!p || !sp || !sp.active) return;
+  var dx = p.x - sp.x, dy = p.y - sp.y;
+  var tilt = Math.max(-6, Math.min(6, dx * 0.01));
+  sp.setAngle(Math.sin(G.time * 1.5) * 3 + tilt);
+  if (!b.pupils) return;
+  var th = sp.angle * Math.PI / 180, co = Math.cos(th), si = Math.sin(th);
+  var gx = Math.max(-12, Math.min(12, dx * 0.04));
+  var gy = Math.max(-8, Math.min(18, dy * 0.04));
+  for (var i = 0; i < 2; i++) {
+    var e = BOSS_EYES[i], pu = b.pupils[i];
+    if (!pu || !pu.active) continue;
+    pu.setPosition(sp.x + (e.x * co - e.y * si) + gx, sp.y + (e.x * si + e.y * co) + gy);
+  }
+}
+
 // Radial bullet burst + wisp summons, driven from the main loop.
 function tickBoss(dt) {
   var b = G.boss;
@@ -89,7 +125,7 @@ function tickBoss(dt) {
   var d = Math.hypot(dx, dy) || 1;
   b.sprite.x += (dx / d) * b.speed * dt;
   b.sprite.y += (dy / d) * b.speed * dt;
-  b.sprite.setAngle(Math.sin(G.time * 1.5) * 4);
+  faceBoss(b); // P2: head tilt + gaze pupils track the hero
   b.burstCd -= dt;
   if (b.burstCd <= 0) {
     b.burstCd = b.phase === 2 ? 2.0 : 3.0;

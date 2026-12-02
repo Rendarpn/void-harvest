@@ -60,7 +60,8 @@ window.VH_DEBUG = {
       wave: G.wave, time: G.time, level: G.level, xp: G.xp, xpNeed: G.xpNeed,
       hp: G.hp, maxHp: G.maxHp, combo: G.combo, bestCombo: G.bestCombo,
       enemies: G.enemies.length, weapons: G.weapons.map(function (w) { return w.id + ':Lv' + w.level + (w.evolved ? ':EVO' : ''); }),
-      staging: !!G.staging,
+      staging: !!G.staging, facing: G.facing, faceLock: G.faceLock,
+      aimTarget: G.aimTarget ? (G.aimTarget === G.boss ? 'boss' : (G.aimTarget.type ? G.aimTarget.type.id : '?')) : null,
       passives: G.passives.map(function (p) { return p.id + ':Lv' + p.level; }),
       feats: G.feats, arcana: G.arcanaName, bossActive: G.bossActive,
       bossHp: G.boss ? G.boss.hp : null, evolutions: G.evolutions,
@@ -102,6 +103,11 @@ window.VH_DEBUG = {
   // + auto damage numbers (see damageEnemy/damageBoss); false is normal
   // play. resetRun() clears it on every fresh run.
   setStaging: function (v) { G.staging = !!v; },
+  // P2: capture-only hero facing override ('up'|'down'|'left'|'right'|null).
+  // The runtime aim logic (nearest foe) already picks the direction; the
+  // lock only pins it for a staged shot so the frame is deterministic.
+  // resetRun() clears it on every fresh run; normal play never sets it.
+  setFaceLock: function (dir) { G.faceLock = dir || null; },
   forceArcana: function () { arcanaDraft(); },
   forceGameOver: function () { G.hp = 1; hurtPlayer(999, 640, 380); },
   killAll: function () { while (G.enemies.length) killEnemy(G.enemies[0], true); },
