@@ -58,6 +58,7 @@ function update(time, delta) {
 
   // --- enemies: move + behaviours + contact damage ---
   updateEnemies(dt);
+  if (G.phase !== 'playing') return; // hurtPlayer may have ended the run
 
   // --- projectiles ---
   updateShots(dt);
@@ -117,6 +118,7 @@ function updateEnemies(dt) {
   var p = G.player;
   for (var i = G.enemies.length - 1; i >= 0; i--) {
     var e = G.enemies[i];
+    if (!e) continue; // gameOver() may clear the array mid-iteration
     var sp = e.sprite;
     var dx = p.x - sp.x, dy = p.y - sp.y;
     var d = Math.hypot(dx, dy) || 1;
@@ -300,7 +302,7 @@ function updatePickups(dt) {
   for (i = G.chests.length - 1; i >= 0; i--) {
     it = G.chests[i];
     d = Math.hypot(p.x - it.sprite.x, p.y - it.sprite.y);
-    if (d < 44) openChest(it);
+    if (d < 56) openChest(it);
   }
 }
 

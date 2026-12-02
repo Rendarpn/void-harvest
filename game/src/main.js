@@ -50,7 +50,8 @@ window.addEventListener('load', function () {
 window.VH_DEBUG = {
   state: function () {
     return {
-      phase: G.phase, score: G.score, gold: G.gold, kills: G.kills,
+      phase: G.phase, score: G.score, gold: G.gold, goldEarned: G.goldEarned,
+      kills: G.kills, pendingDrafts: G.pendingDrafts || 0,
       wave: G.wave, time: G.time, level: G.level, xp: G.xp, xpNeed: G.xpNeed,
       hp: G.hp, maxHp: G.maxHp, combo: G.combo, bestCombo: G.bestCombo,
       enemies: G.enemies.length, weapons: G.weapons.map(function (w) { return w.id + ':Lv' + w.level + (w.evolved ? ':EVO' : ''); }),
@@ -60,6 +61,7 @@ window.VH_DEBUG = {
     };
   },
   start: function () { startRun(); },
+  tp: function (x, y) { if (G.player) G.player.setPosition(x, y); },
   setStats: function (o) {
     if (o.score !== undefined) G.score = o.score;
     if (o.gold !== undefined) G.gold = o.gold;

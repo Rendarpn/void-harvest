@@ -1,0 +1,27 @@
+VOID HARVEST v1 playtest
+PASS title phase
+PASS start -> playing
+PASS player moved (WASD)
+PASS weapons fire and kill (kills>0)
+PASS score rises
+PASS combo rises
+PASS no pageerror so far
+PASS draft opens on level-up
+PASS reroll costs 50 gold
+PASS card pick resumes play
+PASS pick changed build
+PASS boss wave spawns Leviathan
+PASS boss HP drops
+PASS boss dies, chest + score
+PASS arcana draft offered after first boss
+PASS arcana picked (MOON/SUN/STAR)
+PASS evolution triggers from chest
+PASS evolution feat recorded
+PASS enemy hit reduces HP
+PASS gold earned
+PASS game over shows
+PASS R restarts instantly
+PASS P pauses
+PASS P resumes
+TOTAL: 24/24 PASS
+CONSOLE ERRORS: 0

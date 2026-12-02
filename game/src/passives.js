@@ -23,7 +23,7 @@ function passiveLevel(id) { var p = ownedPassive(id); return p ? p.level : 0; }
 // Recompute derived stats from passive levels (called after every draft pick).
 function recomputeStats() {
   G.moveSpeed = 210 * (1 + 0.08 * passiveLevel('boots'));
-  G.magnet = 70 * (1 + 0.25 * passiveLevel('magnet'));
+  G.magnet = 100 * (1 + 0.25 * passiveLevel('magnet'));
   G.xpMult = 1 + 0.10 * passiveLevel('tome');
   G.goldMult = 1 + 0.10 * passiveLevel('crown');
   G.crit = 0.05 + 0.06 * passiveLevel('clover') + 0.05 * passiveLevel('crown');

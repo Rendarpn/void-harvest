@@ -64,7 +64,7 @@ function tickWeapon(w, dt) {
   var p = G.player;
   if (!p) return;
   w.cd -= dt;
-  if (w.orbit) {
+  if (def.orbit) {
     // Orbiting blades / orbs: angle advances, sprites follow a circle.
     w.angle = (w.angle || 0) + dt * 2.6;
     var n = def.blades + Math.floor((w.level - 1) / 2) + (w.evolved ? 2 : 0);
@@ -76,7 +76,7 @@ function tickWeapon(w, dt) {
       if (w.id === 'orbit') im.setTint(0xc07bff);
       w.orbitSprites.push(im);
     }
-    var radius = 78 + w.level * 6;
+    var radius = 56 + w.level * 4;
     for (var i = 0; i < w.orbitSprites.length; i++) {
       var a = w.angle + (i / w.orbitSprites.length) * Math.PI * 2;
       var ox = p.x + Math.cos(a) * radius, oy = p.y + Math.sin(a) * radius;
@@ -86,13 +86,13 @@ function tickWeapon(w, dt) {
       for (var j = G.enemies.length - 1; j >= 0; j--) {
         var e = G.enemies[j];
         if (e._orbitHit && e._orbitHit > G.time - 0.35) continue;
-        if (Math.hypot(e.sprite.x - ox, e.sprite.y - oy) < e.radius + 20) {
+        if (Math.hypot(e.sprite.x - ox, e.sprite.y - oy) < e.radius + 26) {
           e._orbitHit = G.time;
           var r = rollDamage(def.baseDmg * (1 + 0.25 * (w.level - 1)) * (w.evolved ? 2 : 1));
           damageEnemy(e, r.dmg, r.crit);
         }
       }
-      if (G.bossActive && G.boss && Math.hypot(G.boss.sprite.x - ox, G.boss.sprite.y - oy) < G.boss.radius + 20) {
+      if (G.bossActive && G.boss && Math.hypot(G.boss.sprite.x - ox, G.boss.sprite.y - oy) < G.boss.radius + 26) {
         if (!G.boss._orbitHit || G.boss._orbitHit <= G.time - 0.35) {
           G.boss._orbitHit = G.time;
           var rb = rollDamage(def.baseDmg * (1 + 0.25 * (w.level - 1)) * (w.evolved ? 2 : 1));
