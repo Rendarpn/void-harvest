@@ -1,5 +1,5 @@
 // VOID HARVEST — the main loop: spawn director, movement, weapons, collisions,
-// pickups, combo decay, wave timer, boss ticks, draft triggers.
+// pickups, combo decay, surge timer, wave timer, boss ticks, draft triggers.
 function update(time, delta) {
   var dt = Math.min(0.05, delta / 1000);
   if (G.phase === 'title' || G.phase === 'gameover') {
@@ -70,6 +70,9 @@ function update(time, delta) {
     G.comboTimer -= dt;
     if (G.comboTimer <= 0) { G.combo = 0; if (G.hud) refreshTopHUD(); }
   }
+
+  // --- VOID SURGE timer (surge.js): burns down on its own clock, ends itself ---
+  tickSurge(dt);
 
   // --- HUD time refresh (once per second-ish) ---
   if (Math.floor(G.time * 2) !== Math.floor((G.time - dt) * 2)) {
@@ -442,6 +445,9 @@ function updatePickups(dt) {
 function gameOver() {
   G.phase = 'gameover';
   G.hp = 0;
+  // The surge dies with the run — its wash, ring and counter must not
+  // bleed onto the game-over screen.
+  endSurge();
   // Clear the field visuals.
   for (var i = 0; i < G.enemies.length; i++) { if (G.enemies[i].crown) G.enemies[i].crown.destroy(); G.enemies[i].sprite.destroy(); }
   G.enemies = [];

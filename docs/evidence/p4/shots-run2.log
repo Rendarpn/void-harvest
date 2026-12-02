@@ -1,0 +1,45 @@
+/home/hatch/workspace/makefun/void-harvest/repo/tools/shots-p4.py:572: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  px = sorted(im.getdata())
+/home/hatch/workspace/makefun/void-harvest/repo/tools/shots-p4.py:576: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  cpx = sorted(cell.getdata())
+booted (player present): True
+staging on: True
+aim SS1 hero->elite up-right try 0: facing=right aimTarget=brute (want right)
+surge combat: True 2 True SURGE x2 7.9s  ·  x3 XP+GOLD
+SS1 horde: 61 | nearest 3 (want elite ~255, rest >=270): [248, 261, 265] | elite texture (want brute-left): ['brute-left'] | dasher nose angle (right of hero, want ~180): [[970, 177], [1120, -177], [238, -28], [359, -18], [1091, -169], [297, 32], [398, 23], [882, 157], [837, -131]] | spitter texture+angle (left of hero, want spitter-face/180): [[920, 'spitter-face', -8], [1169, 'spitter-face', -5], [1184, 'spitter-face', 10], [131, 'spitter-face', -161], [191, 'spitter-face', -164], [261, 'spitter-face', 166], [1009, 'spitter-face', 14], [389, 'spitter-face', -140], [291, 'spitter-face', 174]] | brute textures (right of hero want *-left): [[852, 'brute-left'], [942, 'brute-left'], [828, 'brute-left'], [1161, 'brute-left'], [109, 'brute-right'], [1101, 'brute-left']]
+combat state: {'phase': 'playing', 'score': 18000, 'gold': 876, 'goldEarned': 0, 'kills': 372, 'pendingDrafts': 0, 'wave': 3, 'time': 213.35000000000028, 'level': 6, 'xp': 2194, 'xpNeed': 2500, 'hp': 140, 'maxHp': 140, 'combo': 18, 'bestCombo': 18, 'enemies': 61, 'weapons': ['scythe:Lv3', 'wand:Lv2', 'blaze:Lv3', 'frost:Lv2', 'storm:Lv2', 'orbit:Lv2', 'aura:Lv1'], 'staging': True, 'facing': 'right', 'faceLock': 'right', 'aimTarget': 'brute', 'passives': ['heart:Lv2', 'boots:Lv3', 'magnet:Lv2', 'tome:Lv1', 'crown:Lv2', 'clover:Lv3'], 'feats': ['VOID SURGE'], 'arcana': 'NONE', 'bossActive': False, 'bossHp': None, 'evolutions': 0, 'surgeActive': True, 'surgeLevel': 2, 'surgeTimer': 7.7666666666666675, 'surgesThisRun': 1}
+P3e hero SS1 (want 124x156): [124, 156] | brute sizes: [102, 102, 102, 102, 102] | scythe angle (want ~2.24+drift): 2.41 | orbit angle (want ~1.49+drift): 1.71
+combat white-flash check (any enemy tintFill / flashT>0): False
+flash alpha pinned: 1
+shot: 3-combat.jpg
+draft cards: ['Missile Swarm Lv1', 'Bolt Wand Lv3', 'Tome Lv1']
+after 3 rerolls: [1775, 125, 'Missile Swarm|Bolt Wand|Tome']
+draft geometry: {'titleY': 177, 'titleTop': 158.5, 'cardTop': 210, 'cardBottom': 570, 'cardW': 280, 'cardH': 360, 'iconW': 170, 'nameSize': 38, 'items': 26}
+draft state: draft
+shot (tmp sanity only): 2-levelup.jpg
+aim SS3 hero->boss above try 0: facing=up aimTarget=boss (want up)
+P4 hero cover: [190.00000000000003, 240, 360] | surge: [True, 2]
+SS3 facing: up | boss angle: 1.1524507277810017 | boss pupils: [563.6502636864975, 214.18216376339, 717.3426123852827, 217.4587979535819, 640, 215] | minion facing (texture + angle, all must point at hero 640,480): [['spitter', 140, 'spitter-face', -160], ['dasher', 110, 'dasher', 5], ['wisp', 160, 'wisp', -9], ['blob', 240, 'blob-right', -3], ['ghost', 90, 'ghost-right', -3], ['ghost', 1140, 'ghost-left', -4], ['blob', 1170, 'blob-left', -1], ['spiker', 1120, 'spiker-face', 9], ['spitter', 1040, 'spitter-face', 22], ['dasher', 1190, 'dasher', 16], ['healer', 200, 'healer-right', 2], ['charger', 220, 'charger-right', 1], ['wisp', 85, 'wisp', -7], ['brute', 1060, 'brute-left', -1], ['healer', 1080, 'healer-left', -2], ['wisp', 1195, 'wisp', -173], ['blob', 300, 'blob-right', 4], ['spitter', 280, 'spitter-face', -171], ['dasher', 300, 'dasher', 38], ['ghost', 350, 'ghost-left', -90], ['wisp', 290, 'wisp', -12], ['blob', 980, 'blob-left', -4], ['spitter', 1000, 'spitter-face', -9], ['dasher', 980, 'dasher', -38], ['ghost', 930, 'ghost-left', -90], ['wisp', 990, 'wisp', -168]]
+boss state: playing 4152
+P4 hero cover (want 190x240, sprite top 360, boss 380px top 25 bottom 405): [190.00000000000003, 240, 360, 25, 405, 0.5757575757575758] | minion dists from hero (want boss 265 nearest, every minion >=358): [358, 358, 365] | minion count (want 26): 26 | scythe/orbit angle (want ~-2.47/-3.22 + drift): ['-2.21', '-2.96'] | eye offsets from boss centre (want ~+/-77, -9): [-76, -2]
+boss white-flash check (any enemy tintFill / flashT>0, boss tint): False False
+shot: 1-boss.jpg
+gameover state: gameover | lastKiller: VOID LEVIATHAN | slain line: SLAIN BY VOID LEVIATHAN
+fallen hero: [640, 150, 240]
+P3h live player visible (want False): False | fallen visible (want True): True | live player pos: [640, 522]
+P3g gameover geometry: {'titleY': 50, 'titleSize': 76, 'slain': 'SLAIN BY VOID LEVIATHAN', 'slainY': 114, 'slainSize': 44, 'rankY': 136, 'rankSize': 24, 'scoreY': 186, 'scoreSize': 52, 'boxY': 303, 'boxW': 900, 'boxH': 190, 'boxFill': 3285592, 'labelSizes': [26, 26, 26, 26, 26, 26], 'valueSizes': [56, 56, 56, 56, 56, 56], 'restartY': 412, 'recapY': 436}
+shot: 4-gameover.jpg
+pageerrors: []
+1-boss.jpg 270711 bytes
+  re-encoded q 82 -> 231017
+3-combat.jpg 298053 bytes
+  re-encoded q 82 -> 254705
+4-gameover.jpg 228588 bytes
+1-boss.jpg full mean 56.6 median 44 dark% 40.4
+1-boss.jpg cell250 mean 56.7 median 46 dark% 37.0
+3-combat.jpg full mean 59.6 median 46 dark% 37.8
+3-combat.jpg cell250 mean 59.7 median 48 dark% 32.4
+4-gameover.jpg full mean 51.1 median 39 dark% 51.0
+4-gameover.jpg cell250 mean 51.1 median 39 dark% 51.1
+2-levelup.jpg sha 2cf448b12eeff5336e006cf6d646e1ab51c2074cc08822125f4e5c0c95869c80 UNCHANGED
+shots-p4 done

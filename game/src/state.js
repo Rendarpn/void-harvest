@@ -17,6 +17,9 @@ var G = {
   time: 0, level: 1, xp: 0, xpNeed: 100,
   hp: 100, maxHp: 100,
   combo: 0, comboTimer: 0, bestCombo: 0,
+  // VOID SURGE overdrive (surge.js): burning flag, seconds left, level
+  // (1 pays x2, 2 pays x3), surges lit this run. resetRun clears all four.
+  surgeActive: false, surgeTimer: 0, surgeLevel: 0, surgesThisRun: 0,
   evolutions: 0, arcana: null, arcanaName: 'NONE',
   feats: [], muted: false, rerollCost: 50, rerollsThisDraft: 0,
   weapons: [],   // { id, level, evolved, cd }
@@ -73,14 +76,17 @@ function addScore(n) {
 }
 
 function gainGold(n) {
-  n = Math.round(n * G.goldMult);
+  // Surge pays on top of the crown multiplier: a burning surge doubles
+  // (level 1) or triples (level 2) every coin picked up.
+  n = Math.round(n * G.goldMult * surgeMult());
   G.gold += n; G.goldEarned += n;
   if (G.gold >= 1000) addFeat('GOLD RUSH');
   if (G.hud) refreshTopHUD();
 }
 
 function gainXp(n) {
-  G.xp += Math.round(n * G.xpMult);
+  // Surge pays on top of the tome multiplier, same as gold.
+  G.xp += Math.round(n * G.xpMult * surgeMult());
   while (G.xp >= G.xpNeed) {
     G.xp -= G.xpNeed;
     G.level += 1;
@@ -105,6 +111,8 @@ function resetRun() {
   G.time = 0; G.level = 1; G.xp = 0; G.xpNeed = 100;
   G.maxHp = 100; G.hp = 100;
   G.combo = 0; G.comboTimer = 0; G.bestCombo = 0;
+  G.surgeActive = false; G.surgeTimer = 0; G.surgeLevel = 0; G.surgesThisRun = 0;
+  clearSurge(); // a fresh run never inherits the old run's wash, ring or counter
   G.evolutions = 0; G.arcana = null; G.arcanaName = 'NONE';
   G.feats = []; G.rerollCost = 50; G.rerollsThisDraft = 0;
   G.weapons = [{ id: 'scythe', level: 1, evolved: false, cd: 0, angle: 0 }];

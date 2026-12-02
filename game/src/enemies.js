@@ -104,8 +104,11 @@ function killEnemy(e, awardScore) {
   G.comboTimer = G.comboWindow;
   if (G.combo > G.bestCombo) G.bestCombo = G.combo;
   if (G.combo >= 10) addFeat('COMBO x10');
+  // A 12-kill combo ignites the VOID SURGE (surge.js); while it burns,
+  // every kill pays the surge multiplier on top of the combo multiplier.
+  surgeOnKill();
   var mult = Math.min(G.combo, 18);
-  addScore(10 * mult + (e.elite ? 100 : 0));
+  addScore((10 * mult + (e.elite ? 100 : 0)) * surgeMult());
   if (G.hud) refreshTopHUD();
 }
 

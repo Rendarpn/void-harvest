@@ -96,6 +96,8 @@ window.VH_DEBUG = {
       passives: G.passives.map(function (p) { return p.id + ':Lv' + p.level; }),
       feats: G.feats, arcana: G.arcanaName, bossActive: G.bossActive,
       bossHp: G.boss ? G.boss.hp : null, evolutions: G.evolutions,
+      surgeActive: G.surgeActive, surgeLevel: G.surgeLevel,
+      surgeTimer: G.surgeTimer, surgesThisRun: G.surgesThisRun,
     };
   },
   start: function () { startRun(); },
@@ -145,4 +147,7 @@ window.VH_DEBUG = {
   // passes it through hurtPlayer's source (enemy / bullet src).
   forceGameOver: function (src) { G.hp = 1; hurtPlayer(999, 640, 380, src || null); },
   killAll: function () { while (G.enemies.length) killEnemy(G.enemies[0], true); },
+  // Light the VOID SURGE on demand (capture + playtest): level 1 pays x2,
+  // level 2 pays x3. Quiet mode skips the centre flash and the toast.
+  triggerSurge: function (level, quiet) { triggerSurge(level || 1, !!quiet); },
 };

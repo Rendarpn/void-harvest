@@ -1,5 +1,6 @@
-// VOID HARVEST — HUD: score, hearts, wave, timer, kills, combo, gold, XP bar,
-// weapon/passive slots, boss bar, toasts, damage numbers, title & game-over screens.
+// VOID HARVEST — HUD: score, hearts, wave, timer, kills, combo, surge banner,
+// gold, XP bar, weapon/passive slots, boss bar, toasts, damage numbers,
+// title & game-over screens.
 function buildHUD() {
   var scene = G.scene;
   var h = { toasts: [], dmgPool: [] };
@@ -283,6 +284,10 @@ function setHUDVisible(v) {
     h.passiveSlots[m].icon.setVisible(v && G.passives[m] !== undefined);
     h.passiveSlots[m].pips.setVisible(v);
   }
+  // The surge banner (surge.js) lives under KILLS/COMBO: it only shows
+  // while a surge burns, and it hides with the rest of the HUD.
+  if (h.surgeText) h.surgeText.setVisible(v && G.surgeActive);
+  if (h.surgeTime) h.surgeTime.setVisible(v && G.surgeActive);
   if (!v) hideBossBar();
   else if (G.bossActive && G.boss) showBossBar();
 }
@@ -362,7 +367,8 @@ function buildGameOver() {
   g.dim = scene.add.image(640, 360, 'arena').setTint(0x000000).setAlpha(0.18).setDepth(40).setScrollFactor(0);
   // P3g: header reflows to fit the death cause at 2x size (22 -> 44px):
   // title 84 -> 76px @ y50 (12..88), slain 44px @ y114 (92..136),
-  // rank 24px @ y142 (142..166), score 44px @ y184 (162..206). The stat
+  // rank 24px @ y136 (136..160), score 52px @ y186 (caps ~166..206),
+  // clear of the stat box top (208). The stat
   // box grows 170 -> 190 tall @ y303 (208..398) for the bigger labels;
   // restart 412, recap label 436 — feats (540) and fallen hero (640)
   // do not move.
@@ -384,11 +390,14 @@ function buildGameOver() {
     stroke: '#12081f', strokeThickness: 6,
     shadow: { offsetX: 0, offsetY: 0, color: '#ff2e4a', blur: 16, stroke: true, fill: true },
   }).setOrigin(0.5).setDepth(41).setScrollFactor(0);
-  g.rank = scene.add.text(640, 142, 'RANK: ' + rankFor(G.score), {
+  g.rank = scene.add.text(640, 136, 'RANK: ' + rankFor(G.score), {
     fontFamily: 'Arial Black, Arial', fontSize: '24px', color: '#ffd24a',
   }).setOrigin(0.5, 0).setDepth(41).setScrollFactor(0);
-  g.score = scene.add.text(640, 184, 'FINAL SCORE ' + G.score, {
-    fontFamily: 'Arial Black, Arial', fontSize: '44px', color: '#ffd24a',
+  // Final score, the biggest number on the screen: 52px, centred at y186
+  // (caps ~166..206) — clear of the rank caps above (~136..153) and of
+  // the stat box top (208) below it.
+  g.score = scene.add.text(640, 186, 'FINAL SCORE ' + G.score, {
+    fontFamily: 'Arial Black, Arial', fontSize: '52px', color: '#ffd24a',
     shadow: { offsetX: 0, offsetY: 0, color: '#ff9d00', blur: 14, stroke: true, fill: true },
   }).setOrigin(0.5).setDepth(41).setScrollFactor(0);
   // P3g: stat labels 17 -> 26px, brighter (#8fa8c8 -> #cfe8ff) + dark
