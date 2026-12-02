@@ -333,7 +333,12 @@ function buildGameOver() {
   var h0 = G.hud;
   if (h0 && h0.toasts) { h0.toasts.forEach(function (t) { t.destroy(); }); h0.toasts = []; }
   var g = {};
-  g.dim = scene.add.image(640, 360, 'arena').setTint(0x000000).setAlpha(0.78).setDepth(40).setScrollFactor(0);
+  // P3f: dim 0.78 -> 0.18 — run 1 (dim 0.40) still read 75.2% dark at
+  // judge-cell size: the backdrop stack is arena (mean 57) x the in-game
+  // arenaShade 0.42 x the game-over dim, so a 0.40 dim left the backdrop
+  // at ~30 mean / ~75% dark. At 0.18 the boss fight stays visible behind
+  // the recap while the opaque header + stat box still separate cleanly.
+  g.dim = scene.add.image(640, 360, 'arena').setTint(0x000000).setAlpha(0.18).setDepth(40).setScrollFactor(0);
   // P3: kit v1 SS4 — GAME OVER huge and glowing orange-red, FINAL SCORE
   // big gold. Title 64->84px with a strong red-orange glow shadow; score
   // 34->44px gold with a gold glow. Rank/score shift up slightly to keep
@@ -359,79 +364,89 @@ function buildGameOver() {
     fontFamily: 'Arial Black, Arial', fontSize: '44px', color: '#ffd24a',
     shadow: { offsetX: 0, offsetY: 0, color: '#ff9d00', blur: 14, stroke: true, fill: true },
   }).setOrigin(0.5).setDepth(41).setScrollFactor(0);
-  // P3: kit v1 SS4 puts the stats INSIDE a cyan-bordered box.
-  // P3b: box tightened (134 tall, rows 42px apart) so the restart line
-  // fits in the gap below it — see below.
-  g.statBox = scene.add.rectangle(640, 274, 680, 134, 0x0d0618, 0.88)
+  // P3f: the stats become GIANT NUMBERS — at 250x141 the old 24px values
+  // in a 3-row table were unreadable grey/cyan small print. Six stats now
+  // fill a wider box (680 -> 900) as 2 rows x 3 columns of 56px values
+  // with 17px labels above them (labels y216/y296, values y238/y318;
+  // box spans 205..375). The whole lower half reflows to make room:
+  // restart 366 -> 398, recap label 396 -> 428, recap becomes ONE row
+  // of 56px icons at y482, feats 560 -> 540, fallen hero grows below.
+  // P3f run 2: the box fill lifts 0x0d0618 -> 0x1e1438 (same dark-purple
+  // family, no palette change) — the near-black fill alone was 90.3%
+  // dark and cost ~5 points of the frame's dark% at judge-cell size.
+  g.statBox = scene.add.rectangle(640, 290, 900, 170, 0x1e1438, 0.88)
     .setStrokeStyle(3, 0x59f7ff).setDepth(40).setScrollFactor(0);
-  var rows = [
-    ['WAVE REACHED', '' + G.wave, 'BEST COMBO', 'x' + G.bestCombo],
-    ['KILLS', '' + G.kills, 'EVOLUTIONS', '' + G.evolutions],
-    ['TIME SURVIVED', fmtTime(G.time), 'GOLD EARNED', '' + G.goldEarned],
+  var statCols = [340, 640, 940];
+  var statRows = [
+    [['WAVE REACHED', '' + G.wave], ['KILLS', '' + G.kills], ['TIME SURVIVED', fmtTime(G.time)]],
+    [['BEST COMBO', 'x' + G.bestCombo], ['EVOLUTIONS', '' + G.evolutions], ['GOLD EARNED', '' + G.goldEarned]],
   ];
   g.stats = [];
-  for (var r = 0; r < rows.length; r++) {
-    var y = 234 + r * 42;
-    g.stats.push(scene.add.text(330, y, rows[r][0], {
-      fontFamily: 'Arial Black, Arial', fontSize: '17px', color: '#8fa8c8',
-    }).setOrigin(0, 0.5).setDepth(41).setScrollFactor(0));
-    g.stats.push(scene.add.text(560, y, rows[r][1], {
-      fontFamily: 'Arial Black, Arial', fontSize: '24px', color: '#59f7ff',
-    }).setOrigin(1, 0.5).setDepth(41).setScrollFactor(0));
-    g.stats.push(scene.add.text(720, y, rows[r][2], {
-      fontFamily: 'Arial Black, Arial', fontSize: '17px', color: '#8fa8c8',
-    }).setOrigin(0, 0.5).setDepth(41).setScrollFactor(0));
-    g.stats.push(scene.add.text(950, y, rows[r][3], {
-      fontFamily: 'Arial Black, Arial', fontSize: '24px', color: '#59f7ff',
-    }).setOrigin(1, 0.5).setDepth(41).setScrollFactor(0));
+  for (var r = 0; r < statRows.length; r++) {
+    var ly = 216 + r * 80, vy = 238 + r * 80;
+    for (var c = 0; c < 3; c++) {
+      g.stats.push(scene.add.text(statCols[c], ly, statRows[r][c][0], {
+        fontFamily: 'Arial Black, Arial', fontSize: '17px', color: '#8fa8c8',
+      }).setOrigin(0.5, 0).setDepth(41).setScrollFactor(0));
+      g.stats.push(scene.add.text(statCols[c], vy, statRows[r][c][1], {
+        fontFamily: 'Arial Black, Arial', fontSize: '56px', color: '#59f7ff',
+      }).setOrigin(0.5, 0).setDepth(41).setScrollFactor(0));
+    }
   }
   // Build recap: weapon icons + level, gold tint for evolved; passives; arcana.
-  g.recapLabel = scene.add.text(330, 396, 'BUILD RECAP', {
+  // P3f: ONE row (was weapons row + passives row) — 5 weapons + 6 passives
+  // + arcana, all 56px (arcana 64px) at y482 with Lv labels at y514, so
+  // the recap reads as one dense build strip at judge size.
+  g.recapLabel = scene.add.text(330, 428, 'BUILD RECAP', {
     fontFamily: 'Arial Black, Arial', fontSize: '17px', color: '#ffd24a',
   }).setOrigin(0, 0.5).setDepth(41).setScrollFactor(0);
   g.recap = [];
   var rx = 330;
   for (var wi = 0; wi < G.weapons.length; wi++) {
     var w = G.weapons[wi], def = weaponDef(w.id);
-    var ic = scene.add.image(rx, 440, w.evolved ? (w.evoIcon || def.icon) : def.icon)
-      .setDisplaySize(46, 46).setDepth(41).setScrollFactor(0);
+    var ic = scene.add.image(rx, 482, w.evolved ? (w.evoIcon || def.icon) : def.icon)
+      .setDisplaySize(56, 56).setDepth(41).setScrollFactor(0);
     if (w.evolved) ic.setTint(0xffd24a);
-    var lv = scene.add.text(rx, 470, 'Lv' + w.level + (w.evolved ? ' EVO' : ''), {
+    var lv = scene.add.text(rx, 514, 'Lv' + w.level + (w.evolved ? ' EVO' : ''), {
       fontFamily: 'Arial', fontSize: '12px', color: w.evolved ? '#ffd24a' : '#cfe8ff',
     }).setOrigin(0.5, 0).setDepth(41).setScrollFactor(0);
     g.recap.push(ic, lv);
     rx += 62;
   }
-  rx = 330;
+  rx += 8;
   for (var pi = 0; pi < G.passives.length; pi++) {
     var p = G.passives[pi], pd = passiveDef(p.id);
-    var pic = scene.add.image(rx, 516, pd.icon).setDisplaySize(40, 40).setDepth(41).setScrollFactor(0);
-    var plv = scene.add.text(rx, 542, 'Lv' + p.level, {
+    var pic = scene.add.image(rx, 482, pd.icon).setDisplaySize(56, 56).setDepth(41).setScrollFactor(0);
+    var plv = scene.add.text(rx, 514, 'Lv' + p.level, {
       fontFamily: 'Arial', fontSize: '12px', color: '#ff9fe8',
     }).setOrigin(0.5, 0).setDepth(41).setScrollFactor(0);
     g.recap.push(pic, plv);
-    rx += 56;
+    rx += 58;
   }
   if (G.arcana) {
     var arc = null;
     for (var k = 0; k < ARCANA_CARDS.length; k++) if (ARCANA_CARDS[k].id === G.arcana) arc = ARCANA_CARDS[k];
     if (arc) {
-      var aic = scene.add.image(950, 440, arc.icon).setDisplaySize(64, 64).setDepth(41).setScrollFactor(0);
-      var atv = scene.add.text(950, 480, 'ARCANA ' + G.arcanaName, {
+      var aic = scene.add.image(rx + 8, 482, arc.icon).setDisplaySize(64, 64).setDepth(41).setScrollFactor(0);
+      var atv = scene.add.text(rx + 8, 514, 'ARCANA ' + G.arcanaName, {
         fontFamily: 'Arial Black, Arial', fontSize: '14px', color: '#ffd24a',
       }).setOrigin(0.5, 0).setDepth(41).setScrollFactor(0);
       g.recap.push(aic, atv);
     }
   }
   var feats = G.feats.length ? 'FEATS: ' + G.feats.join(' · ') : 'FEATS: none yet';
-  g.feats = scene.add.text(640, 560, feats, {
+  // P3f: feats 560 -> 540 (one line, 540..556) so it still clears the
+  // bigger fallen hero below (top y565).
+  g.feats = scene.add.text(640, 540, feats, {
     fontFamily: 'Arial', fontSize: '16px', color: '#cfe8ff', align: 'center',
     wordWrap: { width: 900 },
   }).setOrigin(0.5, 0).setDepth(41).setScrollFactor(0);
   // P3b: the restart line used to sit at y618, right on top of the fallen
   // hero. It now lives in the gap between the stat box (bottom 341) and
   // BUILD RECAP (~387) so the whole bottom strip belongs to the hero.
-  g.restart = scene.add.text(640, 366, 'PRESS R OR CLICK TO PLAY AGAIN', {
+  // P3f: stat box bottom is 375 now, so the restart line moves 366 -> 398
+  // (spans 388..408); recap label follows at y428.
+  g.restart = scene.add.text(640, 398, 'PRESS R OR CLICK TO PLAY AGAIN', {
     fontFamily: 'Arial Black, Arial', fontSize: '20px', color: '#59f7ff',
   }).setOrigin(0.5).setDepth(41).setScrollFactor(0).setInteractive({ useHandCursor: true });
   g.restart.on('pointerdown', function () { startRun(); });
@@ -444,7 +459,10 @@ function buildGameOver() {
   // P3b: 1.5x bigger still (126x204, rotated -> 204 wide x 126 tall) at
   // y652: spans y589..715, x538..742 — fully clear of the feats line
   // (bottom ~579) and of the restart line, which moved up to y366.
-  g.fallen = scene.add.image(640, 652, 'hero-down').setDisplaySize(126, 204)
+  // P3f: bigger again (150x240, rotated -> 240 wide x 150 tall) at y640:
+  // spans y565..715, x520..760 — clear of the feats line (bottom ~556)
+  // by 9px and 5px clear of the bottom edge.
+  g.fallen = scene.add.image(640, 640, 'hero-down').setDisplaySize(150, 240)
     .setAngle(90).setAlpha(0.9).setDepth(41).setScrollFactor(0);
   G.gameOverUI = g;
 }

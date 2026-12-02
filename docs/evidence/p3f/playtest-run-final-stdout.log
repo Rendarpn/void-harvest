@@ -1,0 +1,114 @@
+/home/hatch/workspace/makefun/void-harvest/repo/tools/playtest-p3f.py:339: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  _px = sorted(_ss1.getdata())
+/home/hatch/workspace/makefun/void-harvest/repo/tools/playtest-p3f.py:335: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  _cpx = sorted(_cell.getdata())
+/home/hatch/workspace/makefun/void-harvest/repo/tools/playtest-p3f.py:358: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  _tpx = list(_top.getdata())
+/home/hatch/workspace/makefun/void-harvest/repo/tools/playtest-p3f.py:361: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  _hpx = list(_hearts.getdata())
+PASS title phase | title
+PASS no full-circle draw in weapons.js (no strokeCircle) | clean
+PASS arc ribbon helper present
+PASS start -> playing | playing
+PASS P3d hero 124x156, PLAYER_RADIUS 52 | [124, 156, 52]
+PASS staging: damage deals no white flash (flashT 0, tintFill false) | [0, False, 55]
+PASS staging: damage still applies (hp dropped) | [0, False, 55]
+PASS normal play: hit-flash still works (flashT>0, tintFill true) | [0.06333333333333334, True]
+PASS resetRun clears staging on a fresh run
+PASS fresh run restarts at score 0
+PASS player moves right (D) | ([640, 380], [661, 380])
+PASS player moves down (S) | ([661, 380], [661, 401])
+PASS P3c brute right of hero is a LEFT profile (brute-left) | [952, 401, 'brute-left', False, 0, 102]
+PASS P3c brute profile keeps spawn size (102px) | [952, 401, 'brute-left', False, 0, 102]
+PASS P3c brute left of hero is a RIGHT profile (brute-right) | [371, 401, 'brute-right', False, 0, 102]
+PASS P3c elite brute right of hero is a LEFT profile, 138px | [952, 401, 'brute-left', False, 0, 138]
+PASS P3c charger right of hero is a LEFT profile (charger-left) | [944, 401, 'charger-left', False, 0, 72]
+PASS P3c charger left of hero is a RIGHT profile (charger-right) | [377, 401, 'charger-right', False, 0, 72]
+PASS P3c healer right of hero is a LEFT profile (healer-left) | [950, 401, 'healer-left', False, 0, 72]
+PASS P3c healer left of hero is a RIGHT profile (healer-right) | [373, 401, 'healer-right', False, 0, 72]
+PASS P3c brute up-right leans nose DOWN at hero below (angle<0) | [952, 207, 'brute-left', False, -4, 102]
+PASS P3c spitter right of hero: face points LEFT (face dir ~180) | [961, 401, 'spitter-face', False, 0, 78]
+PASS P3c spitter below hero: face points UP (face dir ~-90) | [661, 701, 'spitter-face', False, 90, 78]
+PASS P3c spiker above hero: face points DOWN (face dir ~90) | [661, 125, 'spiker-face', False, -90, 78]
+PASS P3c blob right of hero: blob-left (face on hero side) | [936, 401, 'blob-left', False, 0, 78]
+PASS P3c blob left of hero: blob-right (face on hero side) | [383, 401, 'blob-right', False, 0, 78]
+PASS P3c blob below hero: face points UP (face dir ~-90) | [661, 673, 'blob-left', False, 90, 78]
+PASS P3c ghost left of hero: ghost-right (face on hero side) | [396, 401, 'ghost-right', False, 0, 66]
+PASS P3c ghost above hero: face points DOWN (face dir ~90) | [661, 129, 'ghost-left', False, -90, 66]
+PASS P3c dasher right of hero: nose ~180 (faces hero left) | [932, 401, 'dasher', True, 0, 60]
+PASS P3c dasher up-right of hero: nose ~135 (aim down-left) | [847, 215, 'dasher', True, -45, 60]
+PASS P3c dasher up-left of hero: nose ~45 (aim down-right) | [482, 222, 'dasher', False, 45, 60]
+PASS P3c splitter left of hero: nose ~0 (faces hero right) | [389, 401, 'splitter', False, 0, 78]
+PASS P3c wisp right of hero rotates to aim (~180, faces left) | [881, 401, 'wisp', False, -180, 42]
+PASS P3c all 10 enemy types face the hero without error
+PASS P2 hero faces UP at foe above | ['up', 'hero-up', 'blob']
+PASS P2 hero faces RIGHT at foe right | ['right', 'hero-right', 'blob']
+PASS P2 hero faces LEFT at foe left | ['left', 'hero-left', 'blob']
+PASS P2 hero faces DOWN at foe below | ['down', 'hero-down', 'blob']
+PASS P3d hero still 124x156 facing up | [124, 156]
+PASS P3d hero still 124x156 facing right | [124, 156]
+PASS P3d hero still 124x156 facing left | [124, 156]
+PASS P3d hero still 124x156 facing down | [124, 156]
+PASS P2 hero still faces foe (up) while walking right | up
+PASS P2 boss fight: hero faces UP at boss | {'facing': 'up', 'angle': 0.4894144939139551, 'pupils': [[508, 158], [775, 160]], 'bossXY': [641, 158]}
+PASS P2 boss pupils exist (2 gaze slits) | {'facing': 'up', 'angle': 0.4894144939139551, 'pupils': [[508, 158], [775, 160]], 'bossXY': [641, 158]}
+PASS P2 boss pupils sit BELOW eye centres (looking down at hero) | {'facing': 'up', 'angle': 0.4894144939139551, 'pupils': [[508, 158], [775, 160]], 'bossXY': [641, 158]}
+PASS P2 boss head tilt small (|angle|<=9) | {'facing': 'up', 'angle': 0.4894144939139551, 'pupils': [[508, 158], [775, 160]], 'bossXY': [641, 158]}
+PASS P3 boss eyes big magenta Graphics almonds (3 layers, slanted 22deg) | {'eyeType': 'Graphics', 'cores': 2, 'halos': 2, 'eyeAngle': 22, 'barY': 10, 'barH': 20, 'barW': 1260, 'labelY': 150, 'labelVisible': True, 'phaseX': 1160, 'phaseY': 150}
+PASS P3 boss bar on top edge (y10, 20px strip, labels y150 below panel) | {'eyeType': 'Graphics', 'cores': 2, 'halos': 2, 'eyeAngle': 22, 'barY': 10, 'barH': 20, 'barW': 1260, 'labelY': 150, 'labelVisible': True, 'phaseX': 1160, 'phaseY': 150}
+PASS P3e boss eyeScale 480/660 rescales gaze (pupils ~+/-97px, layers 0.727) | {'sx': 0.7272727272727273, 'off0': [-97, -1], 'off1': [98, 2], 'top': 30}
+PASS P3e staged 480px boss at y270 clears the top edge (top 30) | {'sx': 0.7272727272727273, 'off0': [-97, -1], 'off1': [98, 2], 'top': 30}
+PASS P2 restart clears boss + pupils | {'phase': 'playing', 'score': 0, 'gold': 0, 'goldEarned': 0, 'kills': 0, 'pendingDrafts': 0, 'wave': 1, 'time': 0.14000000000000004, 'level': 1, 'xp': 0, 'xpNeed': 100, 'hp': 100, 'maxHp': 100, 'combo': 0, 'bestCombo': 0, 'enemies': 1, 'weapons': ['scythe:Lv1'], 'staging': False, 'facing': 'right', 'faceLock': None, 'aimTarget': 'blob', 'passives': [], 'feats': [], 'arcana': 'NONE', 'bossActive': False, 'bossHp': None, 'evolutions': 0}
+PASS P3e arena dark overlay present (rect + mottling, depth 1, alpha 0.42, purple) | {'rect': True, 'gfx': True, 'shade': 0.42, 'shadeColor': 1706544}
+PASS P3c orbit arcs FX (graphics + 6 bolts + 3 sparks, blades 72px) | {'ringFx': True, 'bolts': 6, 'sparks': 3, 'bladeSize': 72}
+PASS P3e orbit bolts scattered (6 radii, spread >40px, not one circle) | [222, 260, 204, 274, 234, 192]
+PASS P3e scythe arcs dimmed in source (core 0.60) + bolt scatter arrays
+PASS P3f cover is the boss shot, still bright (median >25, dark <60%) | mean 52.2 median 41 dark% 44.2
+PASS P3f SS2 density at judge size (median >25, dark <60%) | mean 56.3 median 37 dark% 54.2
+PASS P3f SS4 density at judge size (median >20, dark <70%) | mean 48.6 median 34 dark% 62.0
+PASS P3f boss cover keeps HUD visible (bright px in score panel + hearts panel) | score-panel bright 6.2%, hearts-panel bright 8.8%
+PASS P3d scythe blade orbit radius ~75px (Lv1: 70+5) | 75
+PASS weapons fire and kill (kills>0) | {'phase': 'playing', 'score': 360, 'gold': 0, 'goldEarned': 0, 'kills': 8, 'pendingDrafts': 0, 'wave': 1, 'time': 2.819999999999997, 'level': 1, 'xp': 3, 'xpNeed': 100, 'hp': 90, 'maxHp': 100, 'combo': 8, 'bestCombo': 8, 'enemies': 3, 'weapons': ['scythe:Lv1'], 'staging': False, 'facing': 'left', 'faceLock': None, 'aimTarget': 'blob', 'passives': [], 'feats': ['FIRST BLOOD'], 'arcana': 'NONE', 'bossActive': False, 'bossHp': None, 'evolutions': 0}
+PASS score rises | 360
+PASS combo rises | 8
+PASS no pageerror so far
+PASS draft opens on level-up | draft
+PASS P3 draft cards glow (neon border + halos, frame still items[0]) | {'neon': True, 'glows': 6, 'frameFirst': True}
+PASS draft title clears panel bottom +12px (P3e: panel bottom 144) | {'titleTop': 158.5, 'cardTop': 210, 'cardBottom': 570, 'cardW': 280, 'cardH': 360, 'bigIcons': 3, 'bigNames': 3, 'descTexts': 0, 'items': 26}
+PASS draft card top clears title glyphs | {'titleTop': 158.5, 'cardTop': 210, 'cardBottom': 570, 'cardW': 280, 'cardH': 360, 'bigIcons': 3, 'bigNames': 3, 'descTexts': 0, 'items': 26}
+PASS P3f draft cards bigger (280x360, icon 170, name 38px, no desc) | {'titleTop': 158.5, 'cardTop': 210, 'cardBottom': 570, 'cardW': 280, 'cardH': 360, 'bigIcons': 3, 'bigNames': 3, 'descTexts': 0, 'items': 26}
+PASS reroll costs 50 gold | 500->450
+PASS card pick resumes play | playing
+PASS pick changed build | (['scythe:Lv1'], ['scythe:Lv1'])
+PASS boss wave spawns Leviathan | {'phase': 'playing', 'score': 360, 'gold': 450, 'goldEarned': 0, 'kills': 8, 'pendingDrafts': 0, 'wave': 5, 'time': 3.8199999999999936, 'level': 2, 'xp': 3, 'xpNeed': 200, 'hp': 100, 'maxHp': 100, 'combo': 8, 'bestCombo': 8, 'enemies': 5, 'weapons': ['scythe:Lv1'], 'staging': False, 'facing': 'up', 'faceLock': None, 'aimTarget': 'boss', 'passives': ['tome:Lv1'], 'feats': ['FIRST BLOOD'], 'arcana': 'NONE', 'bossActive': True, 'bossHp': 886, 'evolutions': 0}
+PASS boss HP drops | 372
+PASS boss dies, chest + score | {'phase': 'draft', 'score': 860, 'gold': 630, 'goldEarned': 180, 'kills': 8, 'pendingDrafts': 0, 'wave': 5, 'time': 4.569999999999991, 'level': 2, 'xp': 21, 'xpNeed': 200, 'hp': 100, 'maxHp': 100, 'combo': 0, 'bestCombo': 8, 'enemies': 6, 'weapons': ['scythe:Lv1'], 'staging': False, 'facing': 'left', 'faceLock': None, 'aimTarget': 'blob', 'passives': ['tome:Lv1'], 'feats': ['FIRST BLOOD', 'BOSS SLAYER'], 'arcana': 'NONE', 'bossActive': False, 'bossHp': None, 'evolutions': 0}
+PASS arcana draft offered after first boss | draft
+PASS arcana picked (MOON/SUN/STAR) | MOON
+PASS evolution triggers from chest | ['scythe:Lv5:EVO']
+PASS evolution feat recorded | ['FIRST BLOOD', 'BOSS SLAYER', 'EVOLUTION!']
+PASS enemy hit reduces HP | 100->80
+PASS gold earned | 190
+PASS game over shows | gameover
+PASS P3f fallen hero bigger + visible (spans y565..715, alpha 0.9) | [640, 150, 240, 0.9, 398]
+PASS restart line clear of fallen hero (y398, hero top 565) | [640, 150, 240, 0.9, 398]
+PASS P3f game over: stat box 900 wide + 84px title + 44px gold score | {'box': True, 'boxW': 900, 'titleSize': 84, 'scoreSize': 44, 'scoreColor': '#ffd24a', 'scoreText': 'FINAL SCORE 990', 'slain': 'SLAIN BY THE VOID', 'slainY': 118, 'titleY': 60, 'rankY': 142, 'scoreY': 180, 'statCount': 12, 'statSizes': [56, 56, 56, 56, 56, 56], 'recapIcons': 3, 'feats': 'FEATS: FIRST BLOOD · BOSS SLAYER · EVOLUTION!'}
+PASS P3f game over shows final score text | FINAL SCORE 990
+PASS P3f stats are 6 giant 56px values (2 rows x 3 cols) | [56, 56, 56, 56, 56, 56]
+PASS P3f recap is one row of icons (weapons+passives+arcana) | (3, 3)
+PASS P3f feats line still present | FEATS: FIRST BLOOD · BOSS SLAYER · EVOLUTION!
+PASS P3e game over shows death cause (SLAIN BY THE VOID, y118) | {'box': True, 'boxW': 900, 'titleSize': 84, 'scoreSize': 44, 'scoreColor': '#ffd24a', 'scoreText': 'FINAL SCORE 990', 'slain': 'SLAIN BY THE VOID', 'slainY': 118, 'titleY': 60, 'rankY': 142, 'scoreY': 180, 'statCount': 12, 'statSizes': [56, 56, 56, 56, 56, 56], 'recapIcons': 3, 'feats': 'FEATS: FIRST BLOOD · BOSS SLAYER · EVOLUTION!'}
+PASS R restarts instantly | playing
+PASS P3e real blob kill names the killer (SLAIN BY VOID BLOB) | ['VOID BLOB', 'SLAIN BY VOID BLOB']
+PASS P3e lastKiller resets on a fresh run
+PASS P3e boss as killer (SLAIN BY VOID LEVIATHAN) | ['VOID LEVIATHAN', 'SLAIN BY VOID LEVIATHAN']
+PASS R restarts instantly (after boss kill) | playing
+phase before P1: playing
+phase after P1: paused
+PASS P pauses
+phase after P2: playing
+PASS P resumes
+
+PLAYTEST: 99/99 PASS
+CONSOLE ERRORS: 0
+log: /home/hatch/workspace/makefun/void-harvest/repo/docs/evidence/p3f/playtest-run.log

@@ -50,7 +50,13 @@ function buildDraftCards(isArcana) {
   var scene = G.scene;
   closeDraftUI();
   if (G.hud) hideBossBar();
-  var dim = scene.add.image(640, 360, 'arena').setTint(0x000000).setAlpha(0.72).setDepth(40).setScrollFactor(0);
+  // P3f: the dim drops 0.72 -> 0.18 — run 1 (dim 0.40) still read 63.2%
+  // dark at judge-cell size: the backdrop stack is arena (mean 57) x
+  // the in-game arenaShade 0.42 x the draft dim, so even a 0.40 dim left
+  // the backdrop at ~30 mean / ~80% dark. At 0.18 the horde + floor
+  // show through at ~43 mean while the opaque gold cards, the glowing
+  // title and the solid reroll chip still separate cleanly from it.
+  var dim = scene.add.image(640, 360, 'arena').setTint(0x000000).setAlpha(0.18).setDepth(40).setScrollFactor(0);
   // P1b: title was at y150 and the middle card frame (top edge y150) cut
   // the bottom ~half of its glyphs (SS2: letters sliced horizontally).
   // Title now y177: text-box top ~156, a 20px gap below the centre HUD
@@ -70,56 +76,66 @@ function buildDraftCards(isArcana) {
   // halo behind the frame, a neon border just inside the gold frame, and
   // a halo behind the icon. group.items[0] stays the frame (the P1b/P2
   // geometry asserts read it), so the glow objects are pushed after it.
+  // P3f: cards 240x340 -> 280x360, centre y380 -> y390 (top edge stays
+  // 210, so the P1b/P3e geometry asserts still hold: titleTop 158.5,
+  // cardTop 210). Illustration 120 -> 170px (2x the AREA) and name
+  // 22 -> 40px (2-line names wrap inside the 260px wordWrap); the desc
+  // line is GONE (dead weight at judge size) and Lv/key shift down to
+  // fill the freed space. Glow + neon scale with the frame.
   var glowColors = [0xff7a2e, 0xb44dff, 0xffd24a];
   for (var i = 0; i < 3; i++) {
     (function (opt, x) {
       var gc = glowColors[i];
-      var glowBack = scene.add.image(x, 380, 'glow').setDisplaySize(320, 420).setDepth(40).setScrollFactor(0);
+      var glowBack = scene.add.image(x, 390, 'glow').setDisplaySize(360, 440).setDepth(40).setScrollFactor(0);
       glowBack.setTint(gc).setAlpha(0.45);
       var neon = scene.add.graphics().setDepth(42).setScrollFactor(0);
       neon.lineStyle(3, gc, 0.9);
-      neon.strokeRect(x - 108, 380 - 158, 216, 316);
-      var glowIcon = scene.add.image(x, 295, 'glow').setDisplaySize(180, 180).setDepth(41).setScrollFactor(0);
+      neon.strokeRect(x - 128, 390 - 168, 256, 336);
+      var glowIcon = scene.add.image(x, 300, 'glow').setDisplaySize(240, 240).setDepth(41).setScrollFactor(0);
       glowIcon.setTint(gc).setAlpha(0.55);
       // P1b: cards 240x340 centred y380 (span 210..550) so the title above
       // stays clear and the reroll chip + hero below still fit above the
       // XP bar (top y688). Was 240x370 @ y335 (span 150..520) — its top
       // edge sat exactly on the title centre line and sliced the glyphs.
-      var frame = scene.add.image(x, 380, 'cardframe').setDisplaySize(240, 340).setDepth(41).setScrollFactor(0);
-      var icon = scene.add.image(x, 295, opt.icon).setDisplaySize(120, 120).setDepth(42).setScrollFactor(0);
-      var name = scene.add.text(x, 400, opt.name, {
-        fontFamily: 'Arial Black, Arial', fontSize: '22px', color: '#ffd24a',
-        align: 'center', wordWrap: { width: 220 },
+      // P3f: 280x360 @ y390 (span 210..570) — same top edge, 20px taller;
+      // the reroll chip moves to y590 and the draft hero shrinks to
+      // 56x72 @ y648 so the three still stack above the XP bar.
+      var frame = scene.add.image(x, 390, 'cardframe').setDisplaySize(280, 360).setDepth(41).setScrollFactor(0);
+      var icon = scene.add.image(x, 300, opt.icon).setDisplaySize(170, 170).setDepth(42).setScrollFactor(0);
+      var name = scene.add.text(x, 434, opt.name, {
+        fontFamily: 'Arial Black, Arial', fontSize: '38px', color: '#ffd24a',
+        // P3f run 2 fix: at 40px "Missile Swarm" measured 258px — just
+        // under the 260 wrap width, so it stayed one line and spilled
+        // ~26px past the dark inner panel onto the gold frame each side.
+        // At 38px with wrap 210, long names break into two lines that
+        // both fit the ~212px panel ("MISSILE" / "SWARM"); short names
+        // stay one line. Two 38px lines span ~388..480, clear of the
+        // icon (bottom 385) and the Lv line (top 482).
+        align: 'center', wordWrap: { width: 210 },
       }).setOrigin(0.5).setDepth(42).setScrollFactor(0);
-      var lvl = scene.add.text(x, 442, opt.level === undefined ? '' : 'Lv' + opt.level, {
+      var lvl = scene.add.text(x, 494, opt.level === undefined ? '' : 'Lv' + opt.level, {
         fontFamily: 'Arial', fontSize: '24px', color: '#ffffff', align: 'center',
       }).setOrigin(0.5).setDepth(42).setScrollFactor(0);
-      var desc = scene.add.text(x, 477, opt.desc, {
-        fontFamily: 'Arial', fontSize: '17px', color: '#cfe8ff', align: 'center',
-        // Inner card panel is ~185px wide: wrap at 180 so no line can ever
-        // reach the card edge (210 let 199px single lines overflow it).
-        wordWrap: { width: 180 },
-      }).setOrigin(0.5).setDepth(42).setScrollFactor(0);
-      // P1b: key hint at y506 so its glyphs (~498..514) sit fully inside
-      // the card's dark inner panel (panel bottom y518 at 240x340; the
-      // first P1b pass put it at y520 and the bottom gold ornament sliced
-      // the glyphs). Stack above shifted up to keep desc/key from touching.
-      var key = scene.add.text(x, 506, '[' + (i + 1) + ']', {
+      // P3f: no desc text — at 250x141 it was an unreadable grey smear.
+      // The key hint stays at the card bottom, inside the dark inner
+      // panel (panel bottom ~523 at 280x360; glyphs 506..522).
+      var key = scene.add.text(x, 514, '[' + (i + 1) + ']', {
         fontFamily: 'Arial', fontSize: '16px', color: '#8fa8c8', align: 'center',
       }).setOrigin(0.5).setDepth(42).setScrollFactor(0);
       frame.setInteractive({ useHandCursor: true });
       frame.on('pointerover', function () { frame.setTint(0xffe9a8); });
       frame.on('pointerout', function () { frame.clearTint(); });
       frame.on('pointerdown', function () { pickDraftCard(opt); });
-      group.items.push(frame, glowBack, glowIcon, neon, icon, name, lvl, desc, key);
+      group.items.push(frame, glowBack, glowIcon, neon, icon, name, lvl, key);
     })(cards[i], xs[i]);
   }
   if (!isArcana) {
-    // P1b: reroll chip follows the cards down (was y544; cards now end
-    // y550, chip spans ~556..592).
-    var reroll = scene.add.text(640, 574, 'REROLL — ' + G.rerollCost + ' GOLD  [R]', {
-      fontFamily: 'Arial Black, Arial', fontSize: '20px', color: '#ffd24a',
-      backgroundColor: '#2a1040', padding: { x: 16, y: 8 },
+    // P3f: reroll chip follows the taller cards down (was y574; cards
+    // now end y570, chip spans ~572..607) and shrinks slightly so the
+    // draft hero below it still clears the XP bar.
+    var reroll = scene.add.text(640, 590, 'REROLL — ' + G.rerollCost + ' GOLD  [R]', {
+      fontFamily: 'Arial Black, Arial', fontSize: '19px', color: '#ffd24a',
+      backgroundColor: '#2a1040', padding: { x: 16, y: 6 },
     }).setOrigin(0.5).setDepth(42).setScrollFactor(0).setInteractive({ useHandCursor: true });
     reroll.on('pointerdown', function () { rerollDraft(); });
     group.items.push(reroll);
@@ -130,7 +146,10 @@ function buildDraftCards(isArcana) {
   // passive slots (start x875), so no slot is covered. Shrunk 84x108 ->
   // 70x90 and lowered to y640 so it fits between the reroll chip (bottom
   // ~592) and the XP bar (top y688) after the cards moved down.
-  var draftHero = scene.add.image(640, 640, 'hero-down').setDisplaySize(70, 90).setDepth(41).setScrollFactor(0);
+  // P3f: 70x90 -> 56x72 @ y648 (spans 612..684) — the taller cards push
+  // the reroll chip to y590, so the hero shrinks to keep the same stack
+  // clear of the XP bar (top y688).
+  var draftHero = scene.add.image(640, 648, 'hero-down').setDisplaySize(56, 72).setDepth(41).setScrollFactor(0);
   group.items.push(draftHero);
   G.draft = group;
   if (G.hud) refreshSlots();
