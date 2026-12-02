@@ -145,7 +145,10 @@ function tickWeapon(w, dt) {
         }
       }
     }
-    var ringR = w.id === 'scythe' ? 148 + w.level * 6 : 104 + w.level * 4;
+    // P3d: arc radii scale with the bigger hero (x1.24: scythe 148->183,
+    // orbit 104->129) so the crescent keeps the same proportion around
+    // the 124x156 hero — arcs still arc, never a full ring.
+    var ringR = w.id === 'scythe' ? 183 + w.level * 7 : 129 + w.level * 5;
     var base = w.angle;
     w.ringFx.clear();
     if (w.id === 'scythe') {
@@ -184,11 +187,14 @@ function tickWeapon(w, dt) {
     }
     for (var bi2 = 0; bi2 < w.ringBolts.length; bi2++) {
       var ba = w.angle + (bi2 / w.ringBolts.length) * Math.PI * 2;
-      w.ringBolts[bi2].setPosition(p.x + Math.cos(ba) * (ringR + 26), p.y + Math.sin(ba) * (ringR + 26));
+      w.ringBolts[bi2].setPosition(p.x + Math.cos(ba) * (ringR + 32), p.y + Math.sin(ba) * (ringR + 32));
       w.ringBolts[bi2].setAngle(ba * 180 / Math.PI + 90);
       w.ringBolts[bi2].setAlpha(0.7 + 0.3 * Math.sin(G.time * 6 + bi2));
     }
-    var radius = 56 + w.level * 4;
+    // P3d: blade orbit radius scales with the hero (x1.24: 56->70) so the
+    // blades still circle just outside the hero's body instead of being
+    // swallowed by the 124x156 sprite. Damage check (+30px) untouched.
+    var radius = 70 + w.level * 5;
     for (var i = 0; i < w.orbitSprites.length; i++) {
       var a = w.angle + (i / w.orbitSprites.length) * Math.PI * 2;
       var ox = p.x + Math.cos(a) * radius, oy = p.y + Math.sin(a) * radius;

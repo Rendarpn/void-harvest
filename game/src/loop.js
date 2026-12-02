@@ -114,7 +114,16 @@ function updateHeroFacing(kx, ky) {
       else if (ky !== 0) G.facing = ky > 0 ? 'down' : 'up';
     }
   }
-  p.setTexture('hero-' + G.facing);
+  // P3d: re-apply the display size on a texture change — the four hero
+  // textures have different frame sizes (down 273x370, up 317x388, left
+  // 363x341, right 369x341) and Phaser keeps the scale on setTexture, so
+  // without this the hero rendered 135x116 facing right / 144x164 facing
+  // up instead of 124x156. Same pattern as setEnemyTexture below.
+  var wantTex = 'hero-' + G.facing;
+  if (p.texture.key !== wantTex) {
+    p.setTexture(wantTex);
+    p.setDisplaySize(HERO_DISPLAY_W, HERO_DISPLAY_H);
+  }
 }
 
 // P3c: every enemy REALLY faces the hero — its target. P2's flipX only

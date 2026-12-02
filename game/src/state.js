@@ -1,7 +1,15 @@
 // VOID HARVEST — run state. One global object; every other file reads/writes G.
-// P1: hero collision radius, matching the 100px-wide hero display
-// (was 26 at 62px wide). Used for contact, bullets and pickups.
-var PLAYER_RADIUS = 42;
+// P3d: hero display size (standing hero, SS1/SS3). The four directional
+// textures have DIFFERENT frame sizes (down 273x370, up 317x388, left
+// 363x341, right 369x341) and Phaser keeps the scale on setTexture, so
+// updateHeroFacing() must re-apply this size on every texture change or
+// the hero renders 135x116 facing right / 144x164 facing up.
+var HERO_DISPLAY_W = 124, HERO_DISPLAY_H = 156;
+// P3d: hero collision radius, matching the 124px-wide hero display
+// (was 42 at 100px wide, P1; x1.24). Used for contact, bullets and pickups.
+// Scaled WITH the visual on purpose: at 42 the bigger hero's body would
+// visually overlap foes ~10px before contact registered.
+var PLAYER_RADIUS = 52;
 
 var G = {
   phase: 'title', // title | playing | draft | gameover | paused

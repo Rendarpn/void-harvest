@@ -68,9 +68,11 @@ function createGame() {
     mot.fillStyle(0x241040, 0.10);
     mot.fillEllipse(pblobs[pb][0], pblobs[pb][1], pblobs[pb][2], pblobs[pb][3]);
   }
-  // P1: hero 100x126 world -> 100x126 on screen, ~17.5% of frame height
-  // (kit v2 SS1), up from 62x78 (~8%). PLAYER_RADIUS in state.js matches.
-  G.player = this.add.image(640, 380, 'hero-down').setDisplaySize(100, 126).setDepth(10);
+  // P3d: hero 124x156 world -> 124x156 on screen, ~21.7% of frame height
+  // (kit v2 SS1), up from 100x126 (P1) — Rendi 2 Dec 12:03: the hero
+  // read too small next to the ~102px brutes. PLAYER_RADIUS in state.js
+  // and the orbit radii in weapons.js scale with it (x1.24).
+  G.player = this.add.image(640, 380, 'hero-down').setDisplaySize(HERO_DISPLAY_W, HERO_DISPLAY_H).setDepth(10);
   G.player.setVisible(false);
   buildHUD();
   bindInput();
