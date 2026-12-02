@@ -17,7 +17,7 @@ function preloadAssets() {
     'arena', 'hero-down', 'hero-up', 'hero-left', 'hero-right',
     'blob', 'spitter', 'dasher', 'brute', 'spiker', 'ghost', 'charger',
     'healer', 'splitter', 'wisp', 'elite', 'boss',
-    // P3c: true side profiles + face-shifted ball variants (see faceEnemy).
+    // True side profiles + face-shifted ball variants (see faceEnemy).
     'brute-left', 'brute-right', 'charger-left', 'charger-right',
     'healer-left', 'healer-right', 'spitter-face', 'spiker-face',
     'blob-left', 'blob-right', 'ghost-left', 'ghost-right',
@@ -37,22 +37,18 @@ function createGame() {
   try {
     G.best = parseInt(localStorage.getItem('void-harvest-best') || '0', 10) || 0;
   } catch (e) { G.best = 0; }
-  // P1: the arena texture is drawn 1.5x upscaled (1920x1080) so its grid
-  // cells render ~135px, kit v2 scale — the camera stays at zoom 1, which
-  // keeps every HUD/title/draft/game-over object exactly screen-fixed.
+  // The arena texture is drawn 1.5x upscaled (1920x1080) so its grid
+  // cells render ~135px, and the camera stays at zoom 1, which keeps
+  // every HUD/title/draft/game-over object exactly screen-fixed.
   this.add.image(640, 360, 'arena').setDisplaySize(1920, 1080).setDepth(0);
-  // P3: the baked-in cyan grid reads as graph paper — kit v1's floor is
-  // dark purple-black with a barely-visible grid. Darken the arena at
-  // runtime (depth 1, under every sprite: gems are depth 3, enemies 5):
+  // The baked-in cyan grid reads as graph paper, so the arena is darkened
+  // at runtime (depth 1, under every sprite: gems are depth 3, enemies 5):
   // a dark overlay kills the grid's brightness while the purple texture
   // still shows through, and deterministic dark blobs add the mottled
-  // void-floor variation from kit v1. Pure runtime code, no asset edit.
-  // P3e: the floor is lifted IN THE ASSET now (arena.png mean 23->57,
-  // grid lines dimmed to 38% there), so the runtime overlay only has to
-  // finish the grid off, not carry the whole darkening: 0.80 -> 0.42,
-  // and its colour goes near-black -> dark purple (0x1a0a30) so the
-  // floor reads purple, not black. SS1 median 12 -> target >25 (run 2
-  // at 0.32 overshot to median 47 / vivid purple; 0.42 lands ~40).
+  // void-floor variation. Pure runtime code, no asset edit.
+  // The floor is lifted in the asset itself (brighter base, dimmed grid
+  // lines), so the runtime overlay only finishes the grid off: alpha 0.42,
+  // dark purple (0x1a0a30) so the floor reads purple, not black.
   G.arenaShade = this.add.rectangle(640, 360, 1920, 1080, 0x1a0a30).setAlpha(0.42).setDepth(1);
   var mot = this.add.graphics().setDepth(1);
   var blobs = [

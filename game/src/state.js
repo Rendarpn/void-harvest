@@ -1,14 +1,13 @@
 // VOID HARVEST — run state. One global object; every other file reads/writes G.
-// P3d: hero display size (standing hero, SS1/SS3). The four directional
-// textures have DIFFERENT frame sizes (down 273x370, up 317x388, left
-// 363x341, right 369x341) and Phaser keeps the scale on setTexture, so
-// updateHeroFacing() must re-apply this size on every texture change or
-// the hero renders 135x116 facing right / 144x164 facing up.
+// Hero display size 124x156. The four directional textures have different
+// frame sizes (down 273x370, up 317x388, left 363x341, right 369x341) and
+// Phaser keeps the scale on setTexture, so updateHeroFacing() re-applies
+// this size on every texture change or the hero would render at a different
+// size facing right or up.
 var HERO_DISPLAY_W = 124, HERO_DISPLAY_H = 156;
-// P3d: hero collision radius, matching the 124px-wide hero display
-// (was 42 at 100px wide, P1; x1.24). Used for contact, bullets and pickups.
-// Scaled WITH the visual on purpose: at 42 the bigger hero's body would
-// visually overlap foes ~10px before contact registered.
+// Hero collision radius, matching the 124px-wide hero display. Used for
+// contact, bullets and pickups. Scaled with the visual on purpose: a smaller
+// radius would let the hero's body visually overlap foes before contact registered.
 var PLAYER_RADIUS = 52;
 
 var G = {
@@ -25,18 +24,18 @@ var G = {
   enemies: [], shots: [], gems: [], coins: [], chests: [], ebullets: [],
   boss: null, bossActive: false, bossKilled: 0,
   spawnTimer: 0, eliteTimer: 0, shake: 0,
-  // P1b staging flag: set ONLY by the screenshot capture script (via
+  // Staging flag: set only by the screenshot capture script (via
   // VH_DEBUG.setStaging). While true, hit-flashes and auto damage numbers
   // are suppressed so a still frame never catches an enemy mid white-flash
-  // (P1 SS1/SS3: a white-flashing brute/spitter read as a broken white
-  // blob/starburst). Normal gameplay never sets this; default false.
+  // (a white-flashing brute/spitter reads as a broken white blob/starburst).
+  // Normal gameplay never sets this; default false.
   staging: false,
-  // P3e: name of whatever dealt the killing blow ('VOID LEVIATHAN',
+  // Name of whatever dealt the killing blow ('VOID LEVIATHAN',
   // 'ELITE BRUTE', 'SPITTER', ...), shown on the game-over screen as
   // "SLAIN BY ...". Set by hurtPlayer from its source argument; a fresh
   // run clears it. Null = no death yet this run.
   lastKiller: null,
-  // P2 facing: faceLock is capture-only (VH_DEBUG.setFaceLock), like
+  // Facing: faceLock is capture-only (VH_DEBUG.setFaceLock), like
   // staging — a fresh run clears it. aimTarget/aimDist are the runtime
   // aim stickiness: the hero keeps facing the current attack target until
   // another foe gets clearly closer, so the sprite never flickers.

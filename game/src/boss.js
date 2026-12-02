@@ -5,24 +5,23 @@ var BOSS = {
   baseHp: 900,
   speed: 34,
   dmg: 30,
-  radius: 270, // P1: matches the 660px display (was 95 @ 230px) so shots/orbit/aura hit the visual head
+  radius: 270, // matches the 660px display so shots/orbit/aura hit the visual head
 };
 
 function spawnBoss() {
   var scene = G.scene;
   var hp = Math.round(BOSS.baseHp * (1 + 0.5 * (Math.floor(G.wave / 5) - 1)));
   var sp = scene.add.image(640, 150, BOSS.sprite);
-  // P1: Leviathan head 660px on screen, ~52% of frame width (kit v2 SS3),
-  // up from 230px (~18% in v1's 25%-of-frame render).
+  // Leviathan head 660px on screen, ~52% of frame width.
   sp.setDisplaySize(660, 660);
   sp.setDepth(6);
-  // P3: kit v1's eyes are HUGE glowing magenta slanted almonds, not small
-  // slits. Three layers per eye, all slanted toward the nose (left +22deg,
+  // The eyes are huge glowing magenta slanted almonds. Three layers per
+  // eye, all slanted toward the nose (left +22deg,
   // right -22deg) so the Leviathan glares DOWN at the hero: a soft halo,
   // the magenta almond, and a white-hot core. Eye centres measured from
   // boss.png (388x386): left (116,183), right (273,183) -> display offsets
   // at 660px below. faceBoss() repositions the whole stack every tick, so
-  // the P2 downward gaze is kept; b.pupils stays the main layer so the
+  // the downward gaze is kept; b.pupils stays the main layer so the
   // existing facing checks still read it. All three layers are destroyed
   // with the boss (destroyBossSprites: killBoss / gameOver / startRun).
   // NOTE: the eyes are drawn with Graphics, NOT the 'glow' texture — a

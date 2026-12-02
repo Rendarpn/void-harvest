@@ -6,11 +6,10 @@ function buildHUD() {
   G.hud = h;
 
   // --- top-left: hearts + gold ---
-  // P3e: everything in the top row shifts down 8px (hearts 26->34,
-  // panels 6->14, score 12->20 ...) because the boss bar is 20px tall
-  // now (was 12): a 20px strip would slice the hearts' tops at the old
-  // positions. SS2 is untouched — the draft title top (156) still clears
-  // the centre panel bottom (144) by 12px.
+  // The top row sits below the 20px boss bar (hearts at y34, panels at
+  // y14, score at y20) so the bar never slices the hearts' tops. The
+  // draft title top (156) still clears the centre panel bottom (144)
+  // by 12px.
   h.hearts = [];
   for (var i = 0; i < 3; i++) {
     var heart = scene.add.image(34 + i * 34, 34, 'icon-heart').setDisplaySize(28, 28).setDepth(20);
@@ -22,9 +21,8 @@ function buildHUD() {
   }).setDepth(20);
 
   // --- top-center: score / wave / time ---
-  // P3: shifted down 4px (SCORE 8->12, score 26->30, wave 66->68, time
-  // 92->94, rank 116->118) so the top-edge boss strip (y0..12) clears them.
-  // P3e: another +8px (see above) for the 20px boss bar.
+  // The top-centre readouts sit below the 20px boss bar so the strip
+  // clears them.
   h.scoreLabel = scene.add.text(640, 20, 'SCORE', {
     fontFamily: 'Arial Black, Arial', fontSize: '16px', color: '#8fa8c8',
   }).setOrigin(0.5, 0).setDepth(20);
