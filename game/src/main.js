@@ -37,6 +37,28 @@ function createGame() {
   // cells render ~135px, kit v2 scale — the camera stays at zoom 1, which
   // keeps every HUD/title/draft/game-over object exactly screen-fixed.
   this.add.image(640, 360, 'arena').setDisplaySize(1920, 1080).setDepth(0);
+  // P3: the baked-in cyan grid reads as graph paper — kit v1's floor is
+  // dark purple-black with a barely-visible grid. Darken the arena at
+  // runtime (depth 1, under every sprite: gems are depth 3, enemies 5):
+  // a dark overlay kills the grid's brightness while the purple texture
+  // still shows through, and deterministic dark blobs add the mottled
+  // void-floor variation from kit v1. Pure runtime code, no asset edit.
+  this.add.rectangle(640, 360, 1920, 1080, 0x0a0514).setAlpha(0.55).setDepth(1);
+  var mot = this.add.graphics().setDepth(1);
+  var blobs = [
+    [180, 220, 300, 170], [520, 540, 340, 190], [900, 180, 300, 150],
+    [1140, 480, 340, 200], [640, 340, 380, 210], [300, 620, 260, 130],
+    [1010, 650, 280, 140], [760, 80, 320, 120],
+  ];
+  for (var bi = 0; bi < blobs.length; bi++) {
+    mot.fillStyle(0x05030a, 0.16);
+    mot.fillEllipse(blobs[bi][0], blobs[bi][1], blobs[bi][2], blobs[bi][3]);
+  }
+  var pblobs = [[420, 140, 220, 120], [1080, 300, 240, 130], [220, 440, 200, 120], [840, 580, 260, 130]];
+  for (var pb = 0; pb < pblobs.length; pb++) {
+    mot.fillStyle(0x241040, 0.10);
+    mot.fillEllipse(pblobs[pb][0], pblobs[pb][1], pblobs[pb][2], pblobs[pb][3]);
+  }
   // P1: hero 100x126 world -> 100x126 on screen, ~17.5% of frame height
   // (kit v2 SS1), up from 62x78 (~8%). PLAYER_RADIUS in state.js matches.
   G.player = this.add.image(640, 380, 'hero-down').setDisplaySize(100, 126).setDepth(10);

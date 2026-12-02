@@ -58,12 +58,29 @@ function buildDraftCards(isArcana) {
   // clears the title glyphs (~165..199) with room to spare.
   var title = scene.add.text(640, 177, isArcana ? 'ARCANA — CHOOSE ONE' : 'LEVEL UP — CHOOSE ONE', {
     fontFamily: 'Arial Black, Arial', fontSize: '34px', color: '#59f7ff',
+    // P3: a soft cyan glow so the title reads as lit, like kit v1 SS2.
+    shadow: { offsetX: 0, offsetY: 0, color: '#59f7ff', blur: 12, stroke: true, fill: true },
   }).setOrigin(0.5).setDepth(41).setScrollFactor(0);
   var cards = isArcana ? ARCANA_CARDS.slice() : rollDraftOptions();
   var group = { dim: dim, title: title, items: [], isArcana: isArcana, cards: cards };
   var xs = [320, 640, 960];
+  // P3: kit v1's cards GLOW — neon borders + lit icons (orange sword,
+  // violet vortex, gold heart, left to right). The v2 system (name + level
+  // + stat per card) is untouched; the glow is layered around it: a soft
+  // halo behind the frame, a neon border just inside the gold frame, and
+  // a halo behind the icon. group.items[0] stays the frame (the P1b/P2
+  // geometry asserts read it), so the glow objects are pushed after it.
+  var glowColors = [0xff7a2e, 0xb44dff, 0xffd24a];
   for (var i = 0; i < 3; i++) {
     (function (opt, x) {
+      var gc = glowColors[i];
+      var glowBack = scene.add.image(x, 380, 'glow').setDisplaySize(320, 420).setDepth(40).setScrollFactor(0);
+      glowBack.setTint(gc).setAlpha(0.45);
+      var neon = scene.add.graphics().setDepth(42).setScrollFactor(0);
+      neon.lineStyle(3, gc, 0.9);
+      neon.strokeRect(x - 108, 380 - 158, 216, 316);
+      var glowIcon = scene.add.image(x, 295, 'glow').setDisplaySize(180, 180).setDepth(41).setScrollFactor(0);
+      glowIcon.setTint(gc).setAlpha(0.55);
       // P1b: cards 240x340 centred y380 (span 210..550) so the title above
       // stays clear and the reroll chip + hero below still fit above the
       // XP bar (top y688). Was 240x370 @ y335 (span 150..520) — its top
@@ -94,7 +111,7 @@ function buildDraftCards(isArcana) {
       frame.on('pointerover', function () { frame.setTint(0xffe9a8); });
       frame.on('pointerout', function () { frame.clearTint(); });
       frame.on('pointerdown', function () { pickDraftCard(opt); });
-      group.items.push(frame, icon, name, lvl, desc, key);
+      group.items.push(frame, glowBack, glowIcon, neon, icon, name, lvl, desc, key);
     })(cards[i], xs[i]);
   }
   if (!isArcana) {

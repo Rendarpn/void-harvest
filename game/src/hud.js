@@ -17,19 +17,21 @@ function buildHUD() {
   }).setDepth(20);
 
   // --- top-center: score / wave / time ---
-  h.scoreLabel = scene.add.text(640, 8, 'SCORE', {
+  // P3: shifted down 4px (SCORE 8->12, score 26->30, wave 66->68, time
+  // 92->94, rank 116->118) so the top-edge boss strip (y0..12) clears them.
+  h.scoreLabel = scene.add.text(640, 12, 'SCORE', {
     fontFamily: 'Arial Black, Arial', fontSize: '16px', color: '#8fa8c8',
   }).setOrigin(0.5, 0).setDepth(20);
-  h.scoreText = scene.add.text(640, 26, '0', {
+  h.scoreText = scene.add.text(640, 30, '0', {
     fontFamily: 'Arial Black, Arial', fontSize: '34px', color: '#ffffff',
   }).setOrigin(0.5, 0).setDepth(20);
-  h.waveText = scene.add.text(640, 66, 'WAVE 1', {
+  h.waveText = scene.add.text(640, 68, 'WAVE 1', {
     fontFamily: 'Arial Black, Arial', fontSize: '22px', color: '#59f7ff',
   }).setOrigin(0.5, 0).setDepth(20);
-  h.timeText = scene.add.text(640, 92, 'TIME 00:00', {
+  h.timeText = scene.add.text(640, 94, 'TIME 00:00', {
     fontFamily: 'Arial', fontSize: '18px', color: '#cfe8ff',
   }).setOrigin(0.5, 0).setDepth(20);
-  h.rankChip = scene.add.text(640, 116, 'RANK: ROOKIE', {
+  h.rankChip = scene.add.text(640, 118, 'RANK: ROOKIE', {
     fontFamily: 'Arial Black, Arial', fontSize: '13px', color: '#ffd24a',
   }).setOrigin(0.5, 0).setDepth(20);
 
@@ -57,10 +59,15 @@ function buildHUD() {
   }
 
   // --- boss bar (hidden until a boss spawns) ---
-  // Label sits fully above the bar with a clear gap (label glyph bottom
-  // ~153, bar top 174); previously y=144 put it touching the bar top.
-  h.bossBack = scene.add.image(640, 182, 'bar').setTint(0x1a0a2e).setDisplaySize(520, 16).setDepth(20).setVisible(false);
-  h.bossFill = scene.add.image(640, 182, 'bar').setTint(0xff2e4a).setDisplaySize(520, 16).setDepth(21).setVisible(false);
+  // P3: kit v1 puts the boss bar on the very TOP edge of the frame (full
+  // width), not under the score panel. It is a thin 12px strip (y0..12) so
+  // it clears the top HUD row — a taller strip would slice the SCORE label
+  // and the hearts/KILLS tops. The centre-panel texts shift down 4px to
+  // keep clear of it. The name + phase stay BELOW the centre panel (P2
+  // positions, y140): printing them ON the strip collided with the hearts
+  // and KILLS text, and they stay readable over the boss art.
+  h.bossBack = scene.add.image(640, 6, 'bar').setTint(0x1a0a2e).setDisplaySize(1260, 12).setDepth(20).setVisible(false);
+  h.bossFill = scene.add.image(640, 6, 'bar').setTint(0xff2e4a).setDisplaySize(1260, 12).setDepth(21).setVisible(false);
   h.bossText = scene.add.text(640, 140, 'VOID LEVIATHAN', {
     fontFamily: 'Arial Black, Arial', fontSize: '18px', color: '#ff5a6a',
   }).setOrigin(0.5, 0).setDepth(20).setVisible(false);
@@ -193,9 +200,9 @@ function showBossBar() {
 function refreshBossBar() {
   var h = G.hud; if (!h || !G.boss) return;
   var frac = Math.max(0, G.boss.hp / G.boss.maxHp);
-  var w = Math.max(10, 520 * frac);
-  h.bossFill.setDisplaySize(w, 16);
-  h.bossFill.setX(640 - 260 + w / 2);
+  var w = Math.max(10, 1260 * frac);
+  h.bossFill.setDisplaySize(w, 12);
+  h.bossFill.setX(10 + w / 2);
   h.bossPhase.setText('PHASE ' + G.boss.phase + ' OF 2');
 }
 
@@ -234,8 +241,10 @@ function spawnDamageNumber(x, y, n, isCrit) {
   var jx = x + (Math.random() * 28 - 14);
   var jy = y + (Math.random() * 12 - 6);
   var txt = scene.add.text(jx, jy, '' + n, {
-    fontFamily: 'Arial Black, Arial', fontSize: isCrit ? '26px' : '19px',
-    color: isCrit ? '#ffd24a' : '#ffffff', stroke: '#000000', strokeThickness: 4,
+    // P3: bigger + thicker stroke so damage numbers read at 300px like
+    // kit v1 SS1 (was 19/26px — too small to read in the judge thumbnail).
+    fontFamily: 'Arial Black, Arial', fontSize: isCrit ? '30px' : '23px',
+    color: isCrit ? '#ffd24a' : '#ffffff', stroke: '#000000', strokeThickness: 5,
   }).setOrigin(0.5).setDepth(25).setScrollFactor(0);
   scene.tweens.add({
     targets: txt, y: jy - 44, alpha: 0, duration: 650,
@@ -304,18 +313,31 @@ function hideTitle() {
 function buildGameOver() {
   var scene = G.scene;
   setHUDVisible(false);
+  // P3: stale toasts (boss-incoming / feat) would show through the dim and
+  // clutter the recap — a game-over screen starts clean.
+  var h0 = G.hud;
+  if (h0 && h0.toasts) { h0.toasts.forEach(function (t) { t.destroy(); }); h0.toasts = []; }
   var g = {};
   g.dim = scene.add.image(640, 360, 'arena').setTint(0x000000).setAlpha(0.78).setDepth(40).setScrollFactor(0);
-  g.title = scene.add.text(640, 74, 'GAME OVER', {
-    fontFamily: 'Arial Black, Arial', fontSize: '64px', color: '#ff5a2e',
+  // P3: kit v1 SS4 — GAME OVER huge and glowing orange-red, FINAL SCORE
+  // big gold. Title 64->84px with a strong red-orange glow shadow; score
+  // 34->44px gold with a gold glow. Rank/score shift up slightly to keep
+  // the title clear of the stats box below.
+  g.title = scene.add.text(640, 64, 'GAME OVER', {
+    fontFamily: 'Arial Black, Arial', fontSize: '84px', color: '#ff5a2e',
     stroke: '#12081f', strokeThickness: 8,
+    shadow: { offsetX: 0, offsetY: 0, color: '#ff2e00', blur: 24, stroke: true, fill: true },
   }).setOrigin(0.5).setDepth(41).setScrollFactor(0);
-  g.rank = scene.add.text(640, 140, 'RANK: ' + rankFor(G.score), {
+  g.rank = scene.add.text(640, 136, 'RANK: ' + rankFor(G.score), {
     fontFamily: 'Arial Black, Arial', fontSize: '26px', color: '#ffd24a',
   }).setOrigin(0.5).setDepth(41).setScrollFactor(0);
-  g.score = scene.add.text(640, 178, 'FINAL SCORE ' + G.score, {
-    fontFamily: 'Arial Black, Arial', fontSize: '34px', color: '#ffffff',
+  g.score = scene.add.text(640, 176, 'FINAL SCORE ' + G.score, {
+    fontFamily: 'Arial Black, Arial', fontSize: '44px', color: '#ffd24a',
+    shadow: { offsetX: 0, offsetY: 0, color: '#ff9d00', blur: 14, stroke: true, fill: true },
   }).setOrigin(0.5).setDepth(41).setScrollFactor(0);
+  // P3: kit v1 SS4 puts the stats INSIDE a cyan-bordered box.
+  g.statBox = scene.add.rectangle(640, 281, 680, 142, 0x0d0618, 0.88)
+    .setStrokeStyle(3, 0x59f7ff).setDepth(40).setScrollFactor(0);
   var rows = [
     ['WAVE REACHED', '' + G.wave, 'BEST COMBO', 'x' + G.bestCombo],
     ['KILLS', '' + G.kills, 'EVOLUTIONS', '' + G.evolutions],
@@ -376,29 +398,29 @@ function buildGameOver() {
     }
   }
   var feats = G.feats.length ? 'FEATS: ' + G.feats.join(' · ') : 'FEATS: none yet';
-  g.feats = scene.add.text(640, 588, feats, {
+  g.feats = scene.add.text(640, 584, feats, {
     fontFamily: 'Arial', fontSize: '16px', color: '#cfe8ff', align: 'center',
     wordWrap: { width: 900 },
   }).setOrigin(0.5, 0).setDepth(41).setScrollFactor(0);
-  g.restart = scene.add.text(640, 628, 'PRESS R OR CLICK TO PLAY AGAIN', {
+  g.restart = scene.add.text(640, 618, 'PRESS R OR CLICK TO PLAY AGAIN', {
     fontFamily: 'Arial Black, Arial', fontSize: '20px', color: '#59f7ff',
   }).setOrigin(0.5).setDepth(41).setScrollFactor(0).setInteractive({ useHandCursor: true });
   g.restart.on('pointerdown', function () { startRun(); });
-  // P1: fallen hero lying faintly at the bottom edge, kit v2 SS4. The sprite
-  // is portrait, so display (72,116) + 90deg rotation renders ~116 wide x
-  // ~72 tall, head to the right. P1b: lifted off the frame edge — was
-  // (80,128) @ y680, spans y640..720, bottom touching the frame; now
-  // y676, spans y640..712, 8px clear of the bottom edge and 2px below the
-  // restart line (bottom ~638).
-  g.fallen = scene.add.image(640, 676, 'hero-down').setDisplaySize(72, 116)
-    .setAngle(90).setAlpha(0.55).setDepth(40).setScrollFactor(0);
+  // P3: the fallen hero is bigger and far more visible now (was 72x116 @
+  // alpha 0.55, a faint smudge at the bottom edge). Display (84,136) +
+  // 90deg rotation renders ~136 wide x ~84 tall, head to the right, alpha
+  // 0.9 at y675: spans y633..717, 3px clear of the bottom edge and 5px
+  // below the restart line (bottom ~628). Kit v1 SS4: the body reads as a
+  // clear cyan figure lying on its back, arms spread — that is the point.
+  g.fallen = scene.add.image(640, 675, 'hero-down').setDisplaySize(84, 136)
+    .setAngle(90).setAlpha(0.9).setDepth(41).setScrollFactor(0);
   G.gameOverUI = g;
 }
 
 function hideGameOver() {
   if (!G.gameOverUI) return;
   var g = G.gameOverUI;
-  [g.dim, g.title, g.rank, g.score, g.recapLabel, g.feats, g.restart, g.fallen].forEach(function (o) { o.destroy(); });
+  [g.dim, g.title, g.rank, g.score, g.statBox, g.recapLabel, g.feats, g.restart, g.fallen].forEach(function (o) { o.destroy(); });
   g.stats.forEach(function (o) { o.destroy(); });
   g.recap.forEach(function (o) { o.destroy(); });
   G.gameOverUI = null;

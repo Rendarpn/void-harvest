@@ -1,0 +1,59 @@
+VOID HARVEST P3 polish playtest
+PASS title phase
+PASS start -> playing
+PASS staging: damage deals no white flash (flashT 0, tintFill false)
+PASS staging: damage still applies (hp dropped)
+PASS normal play: hit-flash still works (flashT>0, tintFill true)
+PASS resetRun clears staging on a fresh run
+PASS fresh run restarts at score 0
+PASS player moves right (D)
+PASS player moves down (S)
+PASS P2 dasher right of hero flips left (flipX true)
+PASS P2 dasher left of hero faces right (flipX false)
+PASS P2 charger right of hero flips left (flipX true)
+PASS P2 charger left of hero faces right (flipX false)
+PASS P2 brute right of hero flips (shield swaps side)
+PASS P2 brute left of hero unflipped
+PASS P2 spitter leans toward hero (|angle|<=5, nonzero side)
+PASS P2 hero faces UP at foe above
+PASS P2 hero faces RIGHT at foe right
+PASS P2 hero faces LEFT at foe left
+PASS P2 hero faces DOWN at foe below
+PASS P2 hero still faces foe (up) while walking right
+PASS P2 boss fight: hero faces UP at boss
+PASS P2 boss pupils exist (2 gaze slits)
+PASS P2 boss pupils sit BELOW eye centres (looking down at hero)
+PASS P2 boss head tilt small (|angle|<=9)
+PASS P3 boss eyes big magenta Graphics almonds (3 layers, slanted 22deg)
+PASS P3 boss bar on top edge (y6, 12px strip, labels y140 below panel)
+PASS P2 restart clears boss + pupils
+PASS P3 arena dark overlay present (rect + mottling, depth 1)
+PASS P3 orbit ring FX (graphics + 6 bolts, blades 72px)
+PASS weapons fire and kill (kills>0)
+PASS score rises
+PASS combo rises
+PASS no pageerror so far
+PASS draft opens on level-up
+PASS P3 draft cards glow (neon border + halos, frame still items[0])
+PASS draft title clears panel bottom +20px
+PASS draft card top clears title glyphs
+PASS reroll costs 50 gold
+PASS card pick resumes play
+PASS pick changed build
+PASS boss wave spawns Leviathan
+PASS boss HP drops
+PASS boss dies, chest + score
+PASS arcana draft offered after first boss
+PASS arcana picked (MOON/SUN/STAR)
+PASS evolution triggers from chest
+PASS evolution feat recorded
+PASS enemy hit reduces HP
+PASS gold earned
+PASS game over shows
+PASS fallen hero bigger + visible (spans y633..717, alpha 0.9)
+PASS P3 game over: stat box + 84px title + 44px gold score
+PASS R restarts instantly
+PASS P pauses
+PASS P resumes
+TOTAL: 56/56 PASS
+CONSOLE ERRORS: 0

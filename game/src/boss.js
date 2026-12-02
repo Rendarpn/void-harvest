@@ -16,21 +16,37 @@ function spawnBoss() {
   // up from 230px (~18% in v1's 25%-of-frame render).
   sp.setDisplaySize(660, 660);
   sp.setDepth(6);
-  // P2: gaze pupils — two glowing slits that sit low in the Leviathan's
-  // eyes and track the hero (down at the hero below it, never a straight
-  // at-camera stare). Eye centres measured from boss.png (388x386):
-  // left (116,183), right (273,183) -> display offsets at 660px below.
-  // faceBoss() repositions them every tick; they are destroyed with the
-  // boss in killBoss / gameOver / startRun.
-  var pupils = [];
-  [[-133, -17], [134, -17]].forEach(function (off) {
-    var pu = scene.add.image(sp.x + off[0], sp.y + off[1], 'glow');
-    pu.setDisplaySize(14, 46); pu.setDepth(7); pu.setTint(0xff4dff); pu.setAlpha(0.95);
-    pupils.push(pu);
+  // P3: kit v1's eyes are HUGE glowing magenta slanted almonds, not small
+  // slits. Three layers per eye, all slanted toward the nose (left +22deg,
+  // right -22deg) so the Leviathan glares DOWN at the hero: a soft halo,
+  // the magenta almond, and a white-hot core. Eye centres measured from
+  // boss.png (388x386): left (116,183), right (273,183) -> display offsets
+  // at 660px below. faceBoss() repositions the whole stack every tick, so
+  // the P2 downward gaze is kept; b.pupils stays the main layer so the
+  // existing facing checks still read it. All three layers are destroyed
+  // with the boss (destroyBossSprites: killBoss / gameOver / startRun).
+  // NOTE: the eyes are drawn with Graphics, NOT the 'glow' texture — a
+  // tinted texture multiplies its (cyan) base colour, so a magenta tint
+  // rendered BLUE. Graphics fill is the exact colour (true #ff2fd8).
+  var pupils = [], eyeCores = [], eyeHalos = [];
+  [[-133, -17, 22], [134, -17, -22]].forEach(function (ed) {
+    var halo = scene.add.graphics().setDepth(7);
+    halo.fillStyle(0xff2fd8, 0.35);
+    halo.fillEllipse(0, 0, 210, 140);
+    halo.setPosition(sp.x + ed[0], sp.y + ed[1]).setAngle(ed[2]);
+    var main = scene.add.graphics().setDepth(7);
+    main.fillStyle(0xff2fd8, 0.95);
+    main.fillEllipse(0, 0, 128, 84);
+    main.setPosition(sp.x + ed[0], sp.y + ed[1]).setAngle(ed[2]);
+    var core = scene.add.graphics().setDepth(8);
+    core.fillStyle(0xffffff, 0.95);
+    core.fillEllipse(0, 0, 64, 36);
+    core.setPosition(sp.x + ed[0], sp.y + ed[1]).setAngle(ed[2]);
+    eyeHalos.push(halo); pupils.push(main); eyeCores.push(core);
   });
   G.boss = {
     sprite: sp, hp: hp, maxHp: hp, phase: 1, speed: BOSS.speed,
-    dmg: BOSS.dmg, radius: BOSS.radius, pupils: pupils,
+    dmg: BOSS.dmg, radius: BOSS.radius, pupils: pupils, eyeCores: eyeCores, eyeHalos: eyeHalos,
     burstCd: 2.5, summonCd: 5, hitCd: 0, flashT: 0,
   };
   G.bossActive = true;
@@ -60,13 +76,20 @@ function damageBoss(dmg, isCrit) {
   if (G.hud) refreshBossBar();
 }
 
+function destroyBossSprites(b) {
+  if (!b) return;
+  if (b.pupils) b.pupils.forEach(function (pu) { pu.destroy(); });
+  if (b.eyeCores) b.eyeCores.forEach(function (pu) { pu.destroy(); });
+  if (b.eyeHalos) b.eyeHalos.forEach(function (pu) { pu.destroy(); });
+  b.sprite.destroy();
+}
+
 function killBoss() {
   var b = G.boss;
   if (!b) return;
   burstParticles(b.sprite.x, b.sprite.y, 0xffd24a, 40);
   burstParticles(b.sprite.x, b.sprite.y, 0xb44dff, 30);
-  if (b.pupils) b.pupils.forEach(function (pu) { pu.destroy(); });
-  b.sprite.destroy();
+  destroyBossSprites(b);
   G.boss = null;
   G.bossActive = false;
   G.bossKilled += 1;
@@ -108,10 +131,18 @@ function faceBoss(b) {
   var th = sp.angle * Math.PI / 180, co = Math.cos(th), si = Math.sin(th);
   var gx = Math.max(-12, Math.min(12, dx * 0.04));
   var gy = Math.max(-8, Math.min(18, dy * 0.04));
-  for (var i = 0; i < 2; i++) {
-    var e = BOSS_EYES[i], pu = b.pupils[i];
-    if (!pu || !pu.active) continue;
-    pu.setPosition(sp.x + (e.x * co - e.y * si) + gx, sp.y + (e.x * si + e.y * co) + gy);
+  // P3: the gaze stack is three layers per eye (halo / magenta almond /
+  // white core) — shift all of them by the same gaze offset so the whole
+  // eye looks at the hero, not just a slit.
+  var layers = [b.pupils, b.eyeCores, b.eyeHalos];
+  for (var li = 0; li < layers.length; li++) {
+    var arr = layers[li];
+    if (!arr) continue;
+    for (var i = 0; i < 2; i++) {
+      var e = BOSS_EYES[i], pu = arr[i];
+      if (!pu || !pu.active) continue;
+      pu.setPosition(sp.x + (e.x * co - e.y * si) + gx, sp.y + (e.x * si + e.y * co) + gy);
+    }
   }
 }
 

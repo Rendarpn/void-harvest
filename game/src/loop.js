@@ -361,7 +361,7 @@ function gameOver() {
   // Clear the field visuals.
   for (var i = 0; i < G.enemies.length; i++) { if (G.enemies[i].crown) G.enemies[i].crown.destroy(); G.enemies[i].sprite.destroy(); }
   G.enemies = [];
-  if (G.boss) { if (G.boss.pupils) G.boss.pupils.forEach(function (pu) { pu.destroy(); }); G.boss.sprite.destroy(); G.boss = null; G.bossActive = false; }
+  if (G.boss) { destroyBossSprites(G.boss); G.boss = null; G.bossActive = false; }
   if (G.hud) hideBossBar();
   try {
     if (G.score > G.best) {
@@ -390,9 +390,12 @@ function startRun() {
   for (i = 0; i < G.weapons.length; i++) {
     var w = G.weapons[i];
     if (w.orbitSprites) w.orbitSprites.forEach(function (s) { s.destroy(); });
+    // P3: destroy the visual orbit ring + radiating bolts with the blades.
+    if (w.ringFx) w.ringFx.destroy();
+    if (w.ringBolts) w.ringBolts.forEach(function (s) { s.destroy(); });
     if (w.auraSprite) w.auraSprite.destroy();
   }
-  if (G.boss) { if (G.boss.pupils) G.boss.pupils.forEach(function (pu) { pu.destroy(); }); G.boss.sprite.destroy(); }
+  if (G.boss) { destroyBossSprites(G.boss); }
   resetRun();
   if (G.player) G.player.setPosition(640, 380).clearTint().setVisible(true);
   setHUDVisible(true);

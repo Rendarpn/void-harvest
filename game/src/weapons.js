@@ -72,10 +72,51 @@ function tickWeapon(w, dt) {
     while (w.orbitSprites.length < n) {
       var im = G.scene.add.image(p.x, p.y, w.id === 'orbit' ? 'orb' : 'slash');
       // P1: blades/orbs scale with the bigger hero (was 44 / 30).
-      im.setDisplaySize(w.id === 'orbit' ? 40 : 60, w.id === 'orbit' ? 40 : 60);
+      // P3: thicker still (72 / 48) — the hit check is a fixed +30px,
+      // so the bigger sprite is purely visual, never a balance change.
+      im.setDisplaySize(w.id === 'orbit' ? 48 : 72, w.id === 'orbit' ? 48 : 72);
       im.setDepth(6);
       if (w.id === 'orbit') im.setTint(0xc07bff);
       w.orbitSprites.push(im);
+    }
+    // P3: kit v1 SS1's orbit ring is HUGE (~40% of frame height) with
+    // cyan bolts radiating in every direction. The damage orbit radius
+    // below is UNTOUCHED (balance); this is a purely visual energy ring
+    // + radiating bolts drawn around the hero. Scythe owns the big cyan
+    // ring; the Void Orbit weapon owns a smaller violet ring, so the two
+    // read as kit's double concentric ring instead of one doubled ring.
+    if (!w.ringFx) {
+      w.ringFx = G.scene.add.graphics().setDepth(6);
+      w.ringBolts = [];
+      if (w.id === 'scythe') {
+        for (var rbi = 0; rbi < 6; rbi++) {
+          var rbb = G.scene.add.image(p.x, p.y, 'bolt');
+          rbb.setDisplaySize(32, 56).setDepth(6).setTint(0x59f7ff).setAlpha(0.9);
+          w.ringBolts.push(rbb);
+        }
+      }
+    }
+    var ringR = w.id === 'scythe' ? 148 + w.level * 6 : 104 + w.level * 4;
+    var ringCol = w.id === 'scythe' ? 0x59f7ff : 0xc07bff;
+    w.ringFx.clear();
+    w.ringFx.lineStyle(11, ringCol, 0.55);
+    w.ringFx.strokeCircle(p.x, p.y, ringR);
+    w.ringFx.lineStyle(4, 0x9fe8ff, 0.8);
+    w.ringFx.strokeCircle(p.x, p.y, ringR - 9);
+    // Rotating bright arc segments so the ring reads as live energy.
+    w.ringFx.lineStyle(8, 0xbffbff, 0.9);
+    var arc0 = w.angle * 1.4;
+    for (var ai = 0; ai < 3; ai++) {
+      var sa = arc0 + ai * (Math.PI * 2 / 3);
+      w.ringFx.beginPath();
+      w.ringFx.arc(p.x, p.y, ringR, sa, sa + 0.9);
+      w.ringFx.strokePath();
+    }
+    for (var bi2 = 0; bi2 < w.ringBolts.length; bi2++) {
+      var ba = w.angle + (bi2 / w.ringBolts.length) * Math.PI * 2;
+      w.ringBolts[bi2].setPosition(p.x + Math.cos(ba) * (ringR + 26), p.y + Math.sin(ba) * (ringR + 26));
+      w.ringBolts[bi2].setAngle(ba * 180 / Math.PI + 90);
+      w.ringBolts[bi2].setAlpha(0.7 + 0.3 * Math.sin(G.time * 6 + bi2));
     }
     var radius = 56 + w.level * 4;
     for (var i = 0; i < w.orbitSprites.length; i++) {
