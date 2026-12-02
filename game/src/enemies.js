@@ -67,6 +67,10 @@ function spawnEnemy(typeId, x, y, elite) {
   }
   var e = {
     type: t, sprite: sp, crown: crown, elite: !!elite,
+    // P3c: the display size faceEnemy restores after a texture swap
+    // (Phaser keeps the scale, so a differently-sized frame would
+    // otherwise render at the wrong size).
+    dispSize: size, _faceTex: t.sprite,
     uid: (G._uid = (G._uid || 0) + 1),
     hp: hp, maxHp: hp, speed: t.speed * waveSpeedMult(G.wave),
     dmg: t.dmg, radius: t.radius * (elite ? 1.35 : 1),
@@ -89,7 +93,7 @@ function killEnemy(e, awardScore) {
   if (e.type.id === 'splitter') {
     for (var i = 0; i < 2; i++) {
       var m = spawnEnemy('blob', x + (Math.random() * 40 - 20), y + (Math.random() * 40 - 20), false);
-      m.hp = 5; m.maxHp = 5; m.sprite.setDisplaySize(40, 40); m.radius = 20;
+      m.hp = 5; m.maxHp = 5; m.sprite.setDisplaySize(40, 40); m.radius = 20; m.dispSize = 40;
     }
   }
   dropLoot(x, y, e);

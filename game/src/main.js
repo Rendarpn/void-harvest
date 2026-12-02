@@ -17,6 +17,10 @@ function preloadAssets() {
     'arena', 'hero-down', 'hero-up', 'hero-left', 'hero-right',
     'blob', 'spitter', 'dasher', 'brute', 'spiker', 'ghost', 'charger',
     'healer', 'splitter', 'wisp', 'elite', 'boss',
+    // P3c: true side profiles + face-shifted ball variants (see faceEnemy).
+    'brute-left', 'brute-right', 'charger-left', 'charger-right',
+    'healer-left', 'healer-right', 'spitter-face', 'spiker-face',
+    'blob-left', 'blob-right', 'ghost-left', 'ghost-right',
     'gem', 'coin', 'chest', 'glow', 'slash', 'bolt', 'orb', 'crown', 'bar',
     'icon-scythe', 'icon-wand', 'icon-blaze', 'icon-frost', 'icon-storm',
     'icon-orbit', 'icon-ember', 'icon-missile', 'icon-heart', 'icon-boots',

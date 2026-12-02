@@ -117,17 +117,77 @@ function updateHeroFacing(kx, ky) {
   p.setTexture('hero-' + G.facing);
 }
 
-// P2: every enemy faces the hero — its target. The native art faces right
-// (dasher/charger are profile sprites), so flipX when the hero is on the
-// left; front-facing sprites mirror their asymmetric details (brute shield,
-// healer hands) the same way, and every sprite leans a few degrees toward
-// the hero so the turn reads even on symmetric bodies.
+// P3c: every enemy REALLY faces the hero — its target. P2's flipX only
+// mirrored front-facing art: the brute's shield swapped sides while its
+// face still stared at the camera (Rendi's P3b rejection). Now:
+// - brute/charger/healer: true side-profile textures (left/right by hero
+//   side) + a small lean so the nose tips toward the hero's height.
+// - spitter/spiker: a face-shifted ball texture whose face sits on the
+//   texture's LEFT side (180 deg), rotated to the EXACT aim angle, so the
+//   face points at the hero from any direction.
+// - blob/ghost: face-shifted left/right textures by dominant axis; when
+//   the hero is mostly above/below, the LEFT variant rotates +-90 deg so
+//   the face goes to the top/bottom.
+// - dasher/splitter: native profile art (nose at 0 deg, right), rotated
+//   to the exact aim angle; flipX keeps the body upright when the hero
+//   is on the left (angle stays in [-90, 90], nose direction exact).
+// - wisp: no readable face — the whole cluster rotates to the aim angle.
+// - boss: unchanged (faceBoss gaze + tilt in boss.js).
 function faceEnemy(e) {
   var p = G.player, sp = e.sprite;
   if (!p || !sp || !sp.active) return;
-  var dx = p.x - sp.x;
-  sp.setFlipX(dx < 0);
-  sp.setAngle(Math.max(-5, Math.min(5, dx * 0.02)));
+  var dx = p.x - sp.x, dy = p.y - sp.y;
+  var theta = Math.atan2(dy, dx) * 180 / Math.PI; // deg, 0 = right, 90 = down
+  var id = e.type.id;
+  if (id === 'brute' || id === 'charger' || id === 'healer') {
+    var right = dx >= 0;
+    setEnemyTexture(e, id + (right ? '-right' : '-left'));
+    sp.setFlipX(false);
+    sp.setAngle(Math.max(-10, Math.min(10, dy * 0.02)) * (right ? 1 : -1));
+  } else if (id === 'spitter' || id === 'spiker') {
+    setEnemyTexture(e, id + '-face');
+    sp.setFlipX(false);
+    sp.setAngle(wrapAngle(theta - 180));
+  } else if (id === 'blob' || id === 'ghost') {
+    if (Math.abs(dx) >= Math.abs(dy)) {
+      var r = dx >= 0;
+      setEnemyTexture(e, id + (r ? '-right' : '-left'));
+      sp.setFlipX(false);
+      sp.setAngle(Math.max(-8, Math.min(8, dy * 0.02)) * (r ? 1 : -1));
+    } else {
+      // Hero mostly above/below: the LEFT variant's face sits at 180 deg,
+      // so +90 puts it on top (hero above) and -90 on the bottom.
+      setEnemyTexture(e, id + '-left');
+      sp.setFlipX(false);
+      sp.setAngle(dy < 0 ? 90 : -90);
+    }
+  } else if (id === 'dasher' || id === 'splitter') {
+    if (dx >= 0) { sp.setFlipX(false); sp.setAngle(theta); }
+    else { sp.setFlipX(true); sp.setAngle(wrapAngle(theta - 180)); }
+  } else if (id === 'wisp') {
+    sp.setFlipX(false);
+    sp.setAngle(theta);
+  } else {
+    sp.setFlipX(dx < 0);
+    sp.setAngle(Math.max(-5, Math.min(5, dx * 0.02)));
+  }
+}
+
+function wrapAngle(a) {
+  while (a > 180) a -= 360;
+  while (a < -180) a += 360;
+  return a;
+}
+
+// Swap texture only when it changes, and restore the spawn display size
+// (Phaser keeps the scale, so a differently-sized frame would otherwise
+// render at the wrong size).
+function setEnemyTexture(e, tex) {
+  if (e._faceTex === tex) return;
+  e._faceTex = tex;
+  e.sprite.setTexture(tex);
+  var s = e.dispSize || e.sprite.displayWidth;
+  e.sprite.setDisplaySize(s, s);
 }
 
 function hTimeTick() {
