@@ -385,9 +385,12 @@ function buildGameOver() {
   }).setOrigin(0.5).setDepth(41).setScrollFactor(0).setInteractive({ useHandCursor: true });
   g.restart.on('pointerdown', function () { startRun(); });
   // P1: fallen hero lying faintly at the bottom edge, kit v2 SS4. The sprite
-  // is portrait, so display (80,128) + 90deg rotation renders ~128 wide x
-  // ~80 tall, head to the right, under the restart line (y 640..720).
-  g.fallen = scene.add.image(640, 680, 'hero-down').setDisplaySize(80, 128)
+  // is portrait, so display (72,116) + 90deg rotation renders ~116 wide x
+  // ~72 tall, head to the right. P1b: lifted off the frame edge — was
+  // (80,128) @ y680, spans y640..720, bottom touching the frame; now
+  // y676, spans y640..712, 8px clear of the bottom edge and 2px below the
+  // restart line (bottom ~638).
+  g.fallen = scene.add.image(640, 676, 'hero-down').setDisplaySize(72, 116)
     .setAngle(90).setAlpha(0.55).setDepth(40).setScrollFactor(0);
   G.gameOverUI = g;
 }

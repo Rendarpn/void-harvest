@@ -17,6 +17,12 @@ var G = {
   enemies: [], shots: [], gems: [], coins: [], chests: [], ebullets: [],
   boss: null, bossActive: false, bossKilled: 0,
   spawnTimer: 0, eliteTimer: 0, shake: 0,
+  // P1b staging flag: set ONLY by the screenshot capture script (via
+  // VH_DEBUG.setStaging). While true, hit-flashes and auto damage numbers
+  // are suppressed so a still frame never catches an enemy mid white-flash
+  // (P1 SS1/SS3: a white-flashing brute/spitter read as a broken white
+  // blob/starburst). Normal gameplay never sets this; default false.
+  staging: false,
   player: null, playerVx: 0, playerVy: 0, facing: 'down',
   scene: null, hud: null, draft: null, best: 0,
   moveSpeed: 210, magnet: 100, xpMult: 1, goldMult: 1, crit: 0.05,
@@ -90,6 +96,7 @@ function resetRun() {
   G.chests = []; G.ebullets = [];
   G.boss = null; G.bossActive = false; G.bossKilled = 0;
   G.spawnTimer = 0; G.eliteTimer = 0; G.pendingDrafts = 0;
+  G.staging = false; // a fresh run is never staged (capture sets it per page)
   G.moveSpeed = 210; G.magnet = 100; G.xpMult = 1; G.goldMult = 1;
   G.crit = 0.05; G.dmgMult = 1; G.comboWindow = 3;
   G.stats = { shotsFired: 0, chestsOpened: 0 };

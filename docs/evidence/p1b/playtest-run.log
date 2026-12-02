@@ -1,0 +1,36 @@
+VOID HARVEST P1b polish playtest
+PASS title phase
+PASS start -> playing
+PASS staging: damage deals no white flash (flashT 0, tintFill false)
+PASS staging: damage still applies (hp dropped)
+PASS normal play: hit-flash still works (flashT>0, tintFill true)
+PASS resetRun clears staging on a fresh run
+PASS fresh run restarts at score 0
+PASS player moves right (D)
+PASS player moves down (S)
+PASS weapons fire and kill (kills>0)
+PASS score rises
+PASS combo rises
+PASS no pageerror so far
+PASS draft opens on level-up
+PASS draft title clears panel bottom +20px
+PASS draft card top clears title glyphs
+PASS reroll costs 50 gold
+PASS card pick resumes play
+PASS pick changed build
+PASS boss wave spawns Leviathan
+PASS boss HP drops
+PASS boss dies, chest + score
+PASS arcana draft offered after first boss
+PASS arcana picked (MOON/SUN/STAR)
+PASS evolution triggers from chest
+PASS evolution feat recorded
+PASS enemy hit reduces HP
+PASS gold earned
+PASS game over shows
+PASS fallen hero clears bottom edge (spans y640..712)
+PASS R restarts instantly
+PASS P pauses
+PASS P resumes
+TOTAL: 33/33 PASS
+CONSOLE ERRORS: 0

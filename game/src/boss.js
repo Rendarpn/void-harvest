@@ -31,9 +31,13 @@ function damageBoss(dmg, isCrit) {
   var b = G.boss;
   if (!b) return;
   b.hp -= dmg;
-  b.flashT = 0.05;
-  b.sprite.setTint(0xff6a6a); // red flash that keeps the sprite readable, never a white blob
-  spawnDamageNumber(b.sprite.x + (Math.random() * 80 - 40), b.sprite.y - b.radius, Math.round(dmg), isCrit);
+  // P1b: same staging rule as damageEnemy — no flash, no auto number
+  // while the capture script stages the shot.
+  if (!G.staging) {
+    b.flashT = 0.05;
+    b.sprite.setTint(0xff6a6a); // red flash that keeps the sprite readable, never a white blob
+    spawnDamageNumber(b.sprite.x + (Math.random() * 80 - 40), b.sprite.y - b.radius, Math.round(dmg), isCrit);
+  }
   if (b.phase === 1 && b.hp <= b.maxHp * 0.5) {
     b.phase = 2;
     b.speed = BOSS.speed * 1.6;

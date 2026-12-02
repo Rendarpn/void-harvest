@@ -127,9 +127,18 @@ function dropLoot(x, y, e) {
 
 function damageEnemy(e, dmg, isCrit) {
   e.hp -= dmg;
-  e.flashT = 0.08;
-  e.sprite.setTintFill(0xffffff);
-  spawnDamageNumber(e.sprite.x, e.sprite.y - e.radius, Math.round(dmg), isCrit);
+  // P1b: staging kills the white hit-flash AT THE SOURCE. Clearing the
+  // tint once per shot could not hold: auto-fire weapons re-hit and
+  // re-flash within the 0.08s window, so a still always caught some enemy
+  // mid-flash (SS1 white brute blob, SS3 white spitter starburst).
+  // While staging, hits still deal damage and kill — only the flash and
+  // the auto damage number are suppressed (the capture script adds its
+  // own persistent numbers). Normal play is untouched (staging false).
+  if (!G.staging) {
+    e.flashT = 0.08;
+    e.sprite.setTintFill(0xffffff);
+    spawnDamageNumber(e.sprite.x, e.sprite.y - e.radius, Math.round(dmg), isCrit);
+  }
   if (e.hp <= 0) killEnemy(e, true);
 }
 

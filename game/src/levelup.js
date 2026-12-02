@@ -51,7 +51,12 @@ function buildDraftCards(isArcana) {
   closeDraftUI();
   if (G.hud) hideBossBar();
   var dim = scene.add.image(640, 360, 'arena').setTint(0x000000).setAlpha(0.72).setDepth(40).setScrollFactor(0);
-  var title = scene.add.text(640, 150, isArcana ? 'ARCANA — CHOOSE ONE' : 'LEVEL UP — CHOOSE ONE', {
+  // P1b: title was at y150 and the middle card frame (top edge y150) cut
+  // the bottom ~half of its glyphs (SS2: letters sliced horizontally).
+  // Title now y177: text-box top ~156, a 20px gap below the centre HUD
+  // panel (bottom edge y136); cards moved down so their top edge (y210)
+  // clears the title glyphs (~165..199) with room to spare.
+  var title = scene.add.text(640, 177, isArcana ? 'ARCANA — CHOOSE ONE' : 'LEVEL UP — CHOOSE ONE', {
     fontFamily: 'Arial Black, Arial', fontSize: '34px', color: '#59f7ff',
   }).setOrigin(0.5).setDepth(41).setScrollFactor(0);
   var cards = isArcana ? ARCANA_CARDS.slice() : rollDraftOptions();
@@ -59,24 +64,30 @@ function buildDraftCards(isArcana) {
   var xs = [320, 640, 960];
   for (var i = 0; i < 3; i++) {
     (function (opt, x) {
-      // P1: cards 240x370 centred y335 (span 150..520) so the hero fits
-      // below them, kit v2 SS2 — hero small, centred under the cards.
-      var frame = scene.add.image(x, 335, 'cardframe').setDisplaySize(240, 370).setDepth(41).setScrollFactor(0);
-      var icon = scene.add.image(x, 250, opt.icon).setDisplaySize(120, 120).setDepth(42).setScrollFactor(0);
-      var name = scene.add.text(x, 360, opt.name, {
+      // P1b: cards 240x340 centred y380 (span 210..550) so the title above
+      // stays clear and the reroll chip + hero below still fit above the
+      // XP bar (top y688). Was 240x370 @ y335 (span 150..520) — its top
+      // edge sat exactly on the title centre line and sliced the glyphs.
+      var frame = scene.add.image(x, 380, 'cardframe').setDisplaySize(240, 340).setDepth(41).setScrollFactor(0);
+      var icon = scene.add.image(x, 295, opt.icon).setDisplaySize(120, 120).setDepth(42).setScrollFactor(0);
+      var name = scene.add.text(x, 400, opt.name, {
         fontFamily: 'Arial Black, Arial', fontSize: '22px', color: '#ffd24a',
         align: 'center', wordWrap: { width: 220 },
       }).setOrigin(0.5).setDepth(42).setScrollFactor(0);
-      var lvl = scene.add.text(x, 403, opt.level === undefined ? '' : 'Lv' + opt.level, {
+      var lvl = scene.add.text(x, 442, opt.level === undefined ? '' : 'Lv' + opt.level, {
         fontFamily: 'Arial', fontSize: '24px', color: '#ffffff', align: 'center',
       }).setOrigin(0.5).setDepth(42).setScrollFactor(0);
-      var desc = scene.add.text(x, 440, opt.desc, {
+      var desc = scene.add.text(x, 477, opt.desc, {
         fontFamily: 'Arial', fontSize: '17px', color: '#cfe8ff', align: 'center',
         // Inner card panel is ~185px wide: wrap at 180 so no line can ever
         // reach the card edge (210 let 199px single lines overflow it).
         wordWrap: { width: 180 },
       }).setOrigin(0.5).setDepth(42).setScrollFactor(0);
-      var key = scene.add.text(x, 475, '[' + (i + 1) + ']', {
+      // P1b: key hint at y506 so its glyphs (~498..514) sit fully inside
+      // the card's dark inner panel (panel bottom y518 at 240x340; the
+      // first P1b pass put it at y520 and the bottom gold ornament sliced
+      // the glyphs). Stack above shifted up to keep desc/key from touching.
+      var key = scene.add.text(x, 506, '[' + (i + 1) + ']', {
         fontFamily: 'Arial', fontSize: '16px', color: '#8fa8c8', align: 'center',
       }).setOrigin(0.5).setDepth(42).setScrollFactor(0);
       frame.setInteractive({ useHandCursor: true });
@@ -87,7 +98,9 @@ function buildDraftCards(isArcana) {
     })(cards[i], xs[i]);
   }
   if (!isArcana) {
-    var reroll = scene.add.text(640, 544, 'REROLL — ' + G.rerollCost + ' GOLD  [R]', {
+    // P1b: reroll chip follows the cards down (was y544; cards now end
+    // y550, chip spans ~556..592).
+    var reroll = scene.add.text(640, 574, 'REROLL — ' + G.rerollCost + ' GOLD  [R]', {
       fontFamily: 'Arial Black, Arial', fontSize: '20px', color: '#ffd24a',
       backgroundColor: '#2a1040', padding: { x: 16, y: 8 },
     }).setOrigin(0.5).setDepth(42).setScrollFactor(0).setInteractive({ useHandCursor: true });
@@ -95,10 +108,12 @@ function buildDraftCards(isArcana) {
     group.items.push(reroll);
     group.rerollText = reroll;
   }
-  // P1: the hero standing small below the cards, centred (kit v2 SS2).
-  // x 598..682 sits in the gap between the weapon slots (end x457) and the
-  // passive slots (start x875), so no slot is covered.
-  var draftHero = scene.add.image(640, 612, 'hero-down').setDisplaySize(84, 108).setDepth(41).setScrollFactor(0);
+  // P1b: the hero standing small below the cards, centred (kit v2 SS2).
+  // x 605..675 sits in the gap between the weapon slots (end x457) and the
+  // passive slots (start x875), so no slot is covered. Shrunk 84x108 ->
+  // 70x90 and lowered to y640 so it fits between the reroll chip (bottom
+  // ~592) and the XP bar (top y688) after the cards moved down.
+  var draftHero = scene.add.image(640, 640, 'hero-down').setDisplaySize(70, 90).setDepth(41).setScrollFactor(0);
   group.items.push(draftHero);
   G.draft = group;
   if (G.hud) refreshSlots();

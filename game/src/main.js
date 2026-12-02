@@ -60,6 +60,7 @@ window.VH_DEBUG = {
       wave: G.wave, time: G.time, level: G.level, xp: G.xp, xpNeed: G.xpNeed,
       hp: G.hp, maxHp: G.maxHp, combo: G.combo, bestCombo: G.bestCombo,
       enemies: G.enemies.length, weapons: G.weapons.map(function (w) { return w.id + ':Lv' + w.level + (w.evolved ? ':EVO' : ''); }),
+      staging: !!G.staging,
       passives: G.passives.map(function (p) { return p.id + ':Lv' + p.level; }),
       feats: G.feats, arcana: G.arcanaName, bossActive: G.bossActive,
       bossHp: G.boss ? G.boss.hp : null, evolutions: G.evolutions,
@@ -97,6 +98,10 @@ window.VH_DEBUG = {
     }
   },
   forceDraft: function () { G.pendingDrafts = 1; maybeOpenDraft(); },
+  // P1b: staging switch, capture-script only. True suppresses hit-flashes
+  // + auto damage numbers (see damageEnemy/damageBoss); false is normal
+  // play. resetRun() clears it on every fresh run.
+  setStaging: function (v) { G.staging = !!v; },
   forceArcana: function () { arcanaDraft(); },
   forceGameOver: function () { G.hp = 1; hurtPlayer(999, 640, 380); },
   killAll: function () { while (G.enemies.length) killEnemy(G.enemies[0], true); },
