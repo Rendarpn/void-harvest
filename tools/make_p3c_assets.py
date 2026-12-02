@@ -224,7 +224,12 @@ def ghost_geom(xx, yy, W, H):
 def main():
     make_profiles()
     # box = (x0, y0, x1, y1) as fractions; shift -0.13W = face to the left.
-    face_shift("spitter.png", "spitter-face", (0.28, 0.25, 0.82, 0.95), -0.13, spitter_feat, strip_only=True, fill="flat")
+    # P3c-2 WARNING: do NOT re-run the spitter face_shift -- it builds the
+    # BROKEN centred face (mouth at rest ~94 deg, ~85 deg off the hero
+    # in-game). spitter-face.png is now built by tools/make_p3c2_assets.py
+    # (true side face, mouth rest 179.1 deg). Re-running this line would
+    # silently reintroduce the P3c bug. (Line kept commented as the record.)
+    # face_shift("spitter.png", "spitter-face", (0.28, 0.25, 0.82, 0.95), -0.13, spitter_feat, strip_only=True, fill="flat")
     face_shift("spiker.png", "spiker-face", (0.30, 0.36, 0.72, 0.62), -0.13, spiker_feat)
     face_shift("blob.png", "blob", (0.28, 0.26, 0.74, 0.68), -0.13, None, blob_geom)
     face_shift("ghost.png", "ghost", (0.30, 0.26, 0.70, 0.56), -0.13, None, ghost_geom)

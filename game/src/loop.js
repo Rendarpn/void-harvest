@@ -124,7 +124,14 @@ function updateHeroFacing(kx, ky) {
 //   side) + a small lean so the nose tips toward the hero's height.
 // - spitter/spiker: a face-shifted ball texture whose face sits on the
 //   texture's LEFT side (180 deg), rotated to the EXACT aim angle, so the
-//   face points at the hero from any direction.
+//   face points at the hero from any direction. P3c-2: this is only true
+//   because tools/make_p3c2_assets.py rebuilt spitter-face.png as a TRUE
+//   side face (compact feature cluster on the left, green-mouth centroid
+//   measured at rest 179.1 deg). The P3c asset only shifted the face box
+//   -0.13W, leaving the mouth at rest ~94 deg (bottom), so theta-180 put
+//   the mouth ~85 deg off the hero in-game. Never regenerate spitter-face
+//   with the P3c face_shift -- it reintroduces the bug. Spiker's yellow
+//   eyes already sat at rest -177.8 deg, so spiker-face.png is unchanged.
 // - blob/ghost: face-shifted left/right textures by dominant axis; when
 //   the hero is mostly above/below, the LEFT variant rotates +-90 deg so
 //   the face goes to the top/bottom.
