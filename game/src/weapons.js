@@ -156,12 +156,15 @@ function tickWeapon(w, dt) {
       // Inner arc: 115deg, tucked inside the main sweep. Outer arc: 86deg,
       // leading the sweep. Union -0.9..2.5 rad = 195deg; the remaining
       // 165deg is empty sky.
-      drawArcRibbon(w.ringFx, p.x, p.y, ringR, base - 0.4, base + 2.2, 34, 0x59f7ff, 0.20, 26);
-      drawArcRibbon(w.ringFx, p.x, p.y, ringR, base - 0.4, base + 2.2, 15, 0xbffbff, 0.85, 26);
-      drawArcRibbon(w.ringFx, p.x, p.y, ringR - 24, base + 0.5, base + 2.5, 22, 0x59f7ff, 0.16, 14);
-      drawArcRibbon(w.ringFx, p.x, p.y, ringR - 24, base + 0.5, base + 2.5, 9, 0x9fe8ff, 0.70, 14);
-      drawArcRibbon(w.ringFx, p.x, p.y, ringR + 22, base - 0.9, base + 0.6, 16, 0x59f7ff, 0.14, 10);
-      drawArcRibbon(w.ringFx, p.x, p.y, ringR + 22, base - 0.9, base + 0.6, 7, 0xbffbff, 0.55, 10);
+      // P3e: dimmed ~0.7x — at 300px the P3d arcs read as a bright neon
+      // ring around the hero and stole the cover from him. Still clearly
+      // visible energy, no longer the brightest thing in the frame.
+      drawArcRibbon(w.ringFx, p.x, p.y, ringR, base - 0.4, base + 2.2, 34, 0x59f7ff, 0.14, 26);
+      drawArcRibbon(w.ringFx, p.x, p.y, ringR, base - 0.4, base + 2.2, 15, 0xbffbff, 0.60, 26);
+      drawArcRibbon(w.ringFx, p.x, p.y, ringR - 24, base + 0.5, base + 2.5, 22, 0x59f7ff, 0.11, 14);
+      drawArcRibbon(w.ringFx, p.x, p.y, ringR - 24, base + 0.5, base + 2.5, 9, 0x9fe8ff, 0.50, 14);
+      drawArcRibbon(w.ringFx, p.x, p.y, ringR + 22, base - 0.9, base + 0.6, 16, 0x59f7ff, 0.10, 10);
+      drawArcRibbon(w.ringFx, p.x, p.y, ringR + 22, base - 0.9, base + 0.6, 7, 0xbffbff, 0.38, 10);
       var sparkA = [base + 0.3, base + 1.2, base + 2.1];
       for (var si = 0; si < w.arcSparks.length; si++) {
         w.arcSparks[si].setPosition(p.x + Math.cos(sparkA[si]) * ringR, p.y + Math.sin(sparkA[si]) * ringR);
@@ -175,19 +178,27 @@ function tickWeapon(w, dt) {
       // share the SAME ~150deg gap, so the union still reads as a
       // crescent, never a ring.
       var ob = w.angle + 0.6;
-      drawArcRibbon(w.ringFx, p.x, p.y, ringR, ob, ob + 2.1, 20, 0xc07bff, 0.18, 14);
-      drawArcRibbon(w.ringFx, p.x, p.y, ringR, ob, ob + 2.1, 9, 0xe0b3ff, 0.70, 14);
-      drawArcRibbon(w.ringFx, p.x, p.y, ringR - 15, ob + 0.4, ob + 1.5, 12, 0xc07bff, 0.14, 8);
-      drawArcRibbon(w.ringFx, p.x, p.y, ringR - 15, ob + 0.4, ob + 1.5, 5, 0xe0b3ff, 0.50, 8);
+      // P3e: dimmed ~0.7x like the scythe arcs (see above).
+      drawArcRibbon(w.ringFx, p.x, p.y, ringR, ob, ob + 2.1, 20, 0xc07bff, 0.13, 14);
+      drawArcRibbon(w.ringFx, p.x, p.y, ringR, ob, ob + 2.1, 9, 0xe0b3ff, 0.50, 14);
+      drawArcRibbon(w.ringFx, p.x, p.y, ringR - 15, ob + 0.4, ob + 1.5, 12, 0xc07bff, 0.10, 8);
+      drawArcRibbon(w.ringFx, p.x, p.y, ringR - 15, ob + 0.4, ob + 1.5, 5, 0xe0b3ff, 0.36, 8);
       var sparkB = [ob + 0.5, ob + 1.6];
       for (var si2 = 0; si2 < w.arcSparks.length; si2++) {
         w.arcSparks[si2].setPosition(p.x + Math.cos(sparkB[si2]) * ringR, p.y + Math.sin(sparkB[si2]) * ringR);
         w.arcSparks[si2].setAlpha(0.5 + 0.4 * Math.sin(G.time * 7 + si2 * 2.4));
       }
     }
+    // P3e: the 6 bolts used to sit at equal 60deg steps on ONE circle
+    // (ringR+32) — at 300px they read as a dotted ring around the hero,
+    // the same "cincin" complaint as the arcs. Now each bolt has a fixed
+    // radial offset + angle jitter, so the six never form a neat circle.
+    var BOLT_DR = [0, 38, -18, 52, 12, -30];
+    var BOLT_DA = [0, 0.22, -0.18, 0.35, -0.28, 0.12];
     for (var bi2 = 0; bi2 < w.ringBolts.length; bi2++) {
-      var ba = w.angle + (bi2 / w.ringBolts.length) * Math.PI * 2;
-      w.ringBolts[bi2].setPosition(p.x + Math.cos(ba) * (ringR + 32), p.y + Math.sin(ba) * (ringR + 32));
+      var ba = w.angle + (bi2 / w.ringBolts.length) * Math.PI * 2 + BOLT_DA[bi2];
+      var br = ringR + 32 + BOLT_DR[bi2];
+      w.ringBolts[bi2].setPosition(p.x + Math.cos(ba) * br, p.y + Math.sin(ba) * br);
       w.ringBolts[bi2].setAngle(ba * 180 / Math.PI + 90);
       w.ringBolts[bi2].setAlpha(0.7 + 0.3 * Math.sin(G.time * 6 + bi2));
     }

@@ -47,11 +47,13 @@ function createGame() {
   // a dark overlay kills the grid's brightness while the purple texture
   // still shows through, and deterministic dark blobs add the mottled
   // void-floor variation from kit v1. Pure runtime code, no asset edit.
-  // P3b: the grid STILL read clearly in the P3 shots (esp. empty corners),
-  // so the overlay goes 0.55 -> 0.80 and the dark blobs get heavier, with
-  // extra blobs in the four corners where the grid showed most — the grid
-  // should be nearly invisible now, like kit v1.
-  G.arenaShade = this.add.rectangle(640, 360, 1920, 1080, 0x0a0514).setAlpha(0.80).setDepth(1);
+  // P3e: the floor is lifted IN THE ASSET now (arena.png mean 23->57,
+  // grid lines dimmed to 38% there), so the runtime overlay only has to
+  // finish the grid off, not carry the whole darkening: 0.80 -> 0.42,
+  // and its colour goes near-black -> dark purple (0x1a0a30) so the
+  // floor reads purple, not black. SS1 median 12 -> target >25 (run 2
+  // at 0.32 overshot to median 47 / vivid purple; 0.42 lands ~40).
+  G.arenaShade = this.add.rectangle(640, 360, 1920, 1080, 0x1a0a30).setAlpha(0.42).setDepth(1);
   var mot = this.add.graphics().setDepth(1);
   var blobs = [
     [180, 220, 300, 170], [520, 540, 340, 190], [900, 180, 300, 150],
@@ -142,6 +144,9 @@ window.VH_DEBUG = {
   // resetRun() clears it on every fresh run; normal play never sets it.
   setFaceLock: function (dir) { G.faceLock = dir || null; },
   forceArcana: function () { arcanaDraft(); },
-  forceGameOver: function () { G.hp = 1; hurtPlayer(999, 640, 380); },
+  // P3e: optional killer name — the SS4 staging passes 'VOID LEVIATHAN'
+  // so the game-over screen can show the real cause of death; real play
+  // passes it through hurtPlayer's source (enemy / bullet src).
+  forceGameOver: function (src) { G.hp = 1; hurtPlayer(999, 640, 380, src || null); },
   killAll: function () { while (G.enemies.length) killEnemy(G.enemies[0], true); },
 };

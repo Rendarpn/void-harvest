@@ -31,6 +31,11 @@ var G = {
   // (P1 SS1/SS3: a white-flashing brute/spitter read as a broken white
   // blob/starburst). Normal gameplay never sets this; default false.
   staging: false,
+  // P3e: name of whatever dealt the killing blow ('VOID LEVIATHAN',
+  // 'ELITE BRUTE', 'SPITTER', ...), shown on the game-over screen as
+  // "SLAIN BY ...". Set by hurtPlayer from its source argument; a fresh
+  // run clears it. Null = no death yet this run.
+  lastKiller: null,
   // P2 facing: faceLock is capture-only (VH_DEBUG.setFaceLock), like
   // staging — a fresh run clears it. aimTarget/aimDist are the runtime
   // aim stickiness: the hero keeps facing the current attack target until
@@ -111,6 +116,7 @@ function resetRun() {
   G.spawnTimer = 0; G.eliteTimer = 0; G.pendingDrafts = 0;
   G.staging = false; // a fresh run is never staged (capture sets it per page)
   G.faceLock = null; G.aimTarget = null; G.aimDist = 0;
+  G.lastKiller = null; // P3e: the death-cause line resets with the run
   G.moveSpeed = 210; G.magnet = 100; G.xpMult = 1; G.goldMult = 1;
   G.crit = 0.05; G.dmgMult = 1; G.comboWindow = 3;
   G.stats = { shotsFired: 0, chestsOpened: 0 };

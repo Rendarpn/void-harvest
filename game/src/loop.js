@@ -260,7 +260,8 @@ function updateEnemies(dt) {
         e.shootCd = 2.6;
         var b = G.scene.add.image(sp.x, sp.y, 'orb');
         b.setDisplaySize(18, 18); b.setDepth(7); b.setTint(0x7dff5a);
-        G.ebullets.push({ sprite: b, vx: nx * 170, vy: ny * 170, life: 3, dmg: 8, radius: 9 });
+        // P3e: src tags the shooter for the game-over death-cause line.
+        G.ebullets.push({ sprite: b, vx: nx * 170, vy: ny * 170, life: 3, dmg: 8, radius: 9, src: 'SPITTER' });
       }
     } else if (e.type.id === 'dasher') {
       e.dashCd -= dt;
@@ -309,13 +310,19 @@ function updateEnemies(dt) {
     // --- contact damage ---
     if (d < e.radius + PLAYER_RADIUS && e.hitCd <= 0) {
       e.hitCd = 0.9;
-      hurtPlayer(e.dmg, sp.x, sp.y);
+      // P3e: the killer's name rides along so game over can say who did
+      // it ('ELITE BRUTE' / 'VOID BLOB' / ... — e.type.name, uppercased).
+      hurtPlayer(e.dmg, sp.x, sp.y, (e.elite ? 'ELITE ' : '') + e.type.name.toUpperCase());
     }
   }
 }
 
-function hurtPlayer(dmg, fromX, fromY) {
+function hurtPlayer(dmg, fromX, fromY, source) {
   if (G.phase !== 'playing') return;
+  // P3e: remember the last thing that hurt the player — if this hit
+  // kills, buildGameOver prints "SLAIN BY <source>". A hit with no
+  // source (shouldn't happen in play) falls back to 'THE VOID'.
+  G.lastKiller = source || 'THE VOID';
   G.hp -= dmg;
   sfxHit();
   var p = G.player;
@@ -386,7 +393,8 @@ function updateEnemyBullets(dt) {
     b.sprite.y += b.vy * dt;
     var dead = b.life <= 0 || b.sprite.x < -30 || b.sprite.x > 1310 || b.sprite.y < -30 || b.sprite.y > 750;
     if (!dead && Math.hypot(p.x - b.sprite.x, p.y - b.sprite.y) < PLAYER_RADIUS + b.radius) {
-      hurtPlayer(b.dmg, b.sprite.x, b.sprite.y);
+      // P3e: bullets carry their shooter ('SPITTER' / 'VOID LEVIATHAN').
+      hurtPlayer(b.dmg, b.sprite.x, b.sprite.y, b.src);
       dead = true;
     }
     if (dead) { b.sprite.destroy(); G.ebullets.splice(i, 1); }

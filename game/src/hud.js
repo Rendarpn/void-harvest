@@ -6,40 +6,46 @@ function buildHUD() {
   G.hud = h;
 
   // --- top-left: hearts + gold ---
+  // P3e: everything in the top row shifts down 8px (hearts 26->34,
+  // panels 6->14, score 12->20 ...) because the boss bar is 20px tall
+  // now (was 12): a 20px strip would slice the hearts' tops at the old
+  // positions. SS2 is untouched — the draft title top (156) still clears
+  // the centre panel bottom (144) by 12px.
   h.hearts = [];
   for (var i = 0; i < 3; i++) {
-    var heart = scene.add.image(34 + i * 34, 26, 'icon-heart').setDisplaySize(28, 28).setDepth(20);
+    var heart = scene.add.image(34 + i * 34, 34, 'icon-heart').setDisplaySize(28, 28).setDepth(20);
     h.hearts.push(heart);
   }
-  h.coinIcon = scene.add.image(30, 62, 'coin').setDisplaySize(24, 24).setDepth(20);
-  h.goldText = scene.add.text(48, 48, 'GOLD 0', {
+  h.coinIcon = scene.add.image(30, 70, 'coin').setDisplaySize(24, 24).setDepth(20);
+  h.goldText = scene.add.text(48, 56, 'GOLD 0', {
     fontFamily: 'Arial Black, Arial', fontSize: '22px', color: '#ffd24a',
   }).setDepth(20);
 
   // --- top-center: score / wave / time ---
   // P3: shifted down 4px (SCORE 8->12, score 26->30, wave 66->68, time
   // 92->94, rank 116->118) so the top-edge boss strip (y0..12) clears them.
-  h.scoreLabel = scene.add.text(640, 12, 'SCORE', {
+  // P3e: another +8px (see above) for the 20px boss bar.
+  h.scoreLabel = scene.add.text(640, 20, 'SCORE', {
     fontFamily: 'Arial Black, Arial', fontSize: '16px', color: '#8fa8c8',
   }).setOrigin(0.5, 0).setDepth(20);
-  h.scoreText = scene.add.text(640, 30, '0', {
+  h.scoreText = scene.add.text(640, 38, '0', {
     fontFamily: 'Arial Black, Arial', fontSize: '34px', color: '#ffffff',
   }).setOrigin(0.5, 0).setDepth(20);
-  h.waveText = scene.add.text(640, 68, 'WAVE 1', {
+  h.waveText = scene.add.text(640, 76, 'WAVE 1', {
     fontFamily: 'Arial Black, Arial', fontSize: '22px', color: '#59f7ff',
   }).setOrigin(0.5, 0).setDepth(20);
-  h.timeText = scene.add.text(640, 94, 'TIME 00:00', {
+  h.timeText = scene.add.text(640, 102, 'TIME 00:00', {
     fontFamily: 'Arial', fontSize: '18px', color: '#cfe8ff',
   }).setOrigin(0.5, 0).setDepth(20);
-  h.rankChip = scene.add.text(640, 118, 'RANK: ROOKIE', {
+  h.rankChip = scene.add.text(640, 126, 'RANK: ROOKIE', {
     fontFamily: 'Arial Black, Arial', fontSize: '13px', color: '#ffd24a',
   }).setOrigin(0.5, 0).setDepth(20);
 
   // --- top-right: kills + combo ---
-  h.killsText = scene.add.text(1264, 12, 'KILLS 0', {
+  h.killsText = scene.add.text(1264, 20, 'KILLS 0', {
     fontFamily: 'Arial Black, Arial', fontSize: '24px', color: '#ffffff',
   }).setOrigin(1, 0).setDepth(20);
-  h.comboText = scene.add.text(1264, 44, '', {
+  h.comboText = scene.add.text(1264, 52, '', {
     fontFamily: 'Arial Black, Arial', fontSize: '24px', color: '#ffd24a',
   }).setOrigin(1, 0).setDepth(20);
 
@@ -47,9 +53,9 @@ function buildHUD() {
   // (cyan left, magenta centre, gold right). Depth 19 sits under the text (20).
   h.panels = [];
   var panelDefs = [
-    { x: 8, y: 6, w: 280, h: 84, stroke: 0x59f7ff },
-    { x: 430, y: 6, w: 420, h: 130, stroke: 0xff4ad8 },
-    { x: 1010, y: 6, w: 262, h: 74, stroke: 0xffd24a },
+    { x: 8, y: 14, w: 280, h: 84, stroke: 0x59f7ff },
+    { x: 430, y: 14, w: 420, h: 130, stroke: 0xff4ad8 },
+    { x: 1010, y: 14, w: 262, h: 74, stroke: 0xffd24a },
   ];
   for (var pi2 = 0; pi2 < panelDefs.length; pi2++) {
     var pd = panelDefs[pi2];
@@ -66,12 +72,21 @@ function buildHUD() {
   // keep clear of it. The name + phase stay BELOW the centre panel (P2
   // positions, y140): printing them ON the strip collided with the hearts
   // and KILLS text, and they stay readable over the boss art.
-  h.bossBack = scene.add.image(640, 6, 'bar').setTint(0x1a0a2e).setDisplaySize(1260, 12).setDepth(20).setVisible(false);
-  h.bossFill = scene.add.image(640, 6, 'bar').setTint(0xff2e4a).setDisplaySize(1260, 12).setDepth(21).setVisible(false);
-  h.bossText = scene.add.text(640, 140, 'VOID LEVIATHAN', {
+  // P3e: the 12px strip read as a hairline — 20px now (y0..20, centre
+  // y10), and the top HUD row shifts +8px to clear it (hearts span
+  // 20..48, touching the strip's bottom edge exactly, never under it).
+  // The strip overlaps the panels' top 6px (depth 20 over panel 19) —
+  // reads as the bar layered over the HUD frame, not as a cut. Name +
+  // phase move 140->150 (centre panel bottom is 144 now).
+  h.bossBack = scene.add.image(640, 10, 'bar').setTint(0x1a0a2e).setDisplaySize(1260, 20).setDepth(20).setVisible(false);
+  h.bossFill = scene.add.image(640, 10, 'bar').setTint(0xff2e4a).setDisplaySize(1260, 20).setDepth(21).setVisible(false);
+  h.bossText = scene.add.text(640, 150, 'VOID LEVIATHAN', {
     fontFamily: 'Arial Black, Arial', fontSize: '18px', color: '#ff5a6a',
+    // P3e: dark stroke — the label sits over the boss art (crown spikes
+    // cross it at y150) and needs to stay readable over the spikes.
+    stroke: '#12081f', strokeThickness: 4,
   }).setOrigin(0.5, 0).setDepth(20).setVisible(false);
-  h.bossPhase = scene.add.text(1160, 140, 'PHASE 1 OF 2', {
+  h.bossPhase = scene.add.text(1160, 150, 'PHASE 1 OF 2', {
     fontFamily: 'Arial Black, Arial', fontSize: '16px', color: '#ffd24a',
   }).setOrigin(1, 0).setDepth(20).setVisible(false);
 
@@ -201,7 +216,7 @@ function refreshBossBar() {
   var h = G.hud; if (!h || !G.boss) return;
   var frac = Math.max(0, G.boss.hp / G.boss.maxHp);
   var w = Math.max(10, 1260 * frac);
-  h.bossFill.setDisplaySize(w, 12);
+  h.bossFill.setDisplaySize(w, 20); // P3e: 20px bar (was 12)
   h.bossFill.setX(10 + w / 2);
   h.bossPhase.setText('PHASE ' + G.boss.phase + ' OF 2');
 }
@@ -323,15 +338,24 @@ function buildGameOver() {
   // big gold. Title 64->84px with a strong red-orange glow shadow; score
   // 34->44px gold with a gold glow. Rank/score shift up slightly to keep
   // the title clear of the stats box below.
-  g.title = scene.add.text(640, 64, 'GAME OVER', {
+  g.title = scene.add.text(640, 60, 'GAME OVER', {
     fontFamily: 'Arial Black, Arial', fontSize: '84px', color: '#ff5a2e',
     stroke: '#12081f', strokeThickness: 8,
     shadow: { offsetX: 0, offsetY: 0, color: '#ff2e00', blur: 24, stroke: true, fill: true },
   }).setOrigin(0.5).setDepth(41).setScrollFactor(0);
-  g.rank = scene.add.text(640, 136, 'RANK: ' + rankFor(G.score), {
+  // P3e: the death cause, from the last thing that actually hurt the
+  // player (G.lastKiller, tracked by hurtPlayer: 'VOID LEVIATHAN',
+  // 'ELITE BRUTE', 'SPITTER', ...). The header compresses 4px up / 6px
+  // down to fit it: title 64->60, rank 136->142, score 176->180 — the
+  // stat box (top 207) and everything below it do not move.
+  g.slain = scene.add.text(640, 118, 'SLAIN BY ' + (G.lastKiller || 'THE VOID'), {
+    fontFamily: 'Arial Black, Arial', fontSize: '22px', color: '#ff6a6a',
+    shadow: { offsetX: 0, offsetY: 0, color: '#ff2e4a', blur: 10, stroke: true, fill: true },
+  }).setOrigin(0.5).setDepth(41).setScrollFactor(0);
+  g.rank = scene.add.text(640, 142, 'RANK: ' + rankFor(G.score), {
     fontFamily: 'Arial Black, Arial', fontSize: '26px', color: '#ffd24a',
   }).setOrigin(0.5).setDepth(41).setScrollFactor(0);
-  g.score = scene.add.text(640, 176, 'FINAL SCORE ' + G.score, {
+  g.score = scene.add.text(640, 180, 'FINAL SCORE ' + G.score, {
     fontFamily: 'Arial Black, Arial', fontSize: '44px', color: '#ffd24a',
     shadow: { offsetX: 0, offsetY: 0, color: '#ff9d00', blur: 14, stroke: true, fill: true },
   }).setOrigin(0.5).setDepth(41).setScrollFactor(0);
@@ -428,7 +452,7 @@ function buildGameOver() {
 function hideGameOver() {
   if (!G.gameOverUI) return;
   var g = G.gameOverUI;
-  [g.dim, g.title, g.rank, g.score, g.statBox, g.recapLabel, g.feats, g.restart, g.fallen].forEach(function (o) { o.destroy(); });
+  [g.dim, g.title, g.slain, g.rank, g.score, g.statBox, g.recapLabel, g.feats, g.restart, g.fallen].forEach(function (o) { o.destroy(); });
   g.stats.forEach(function (o) { o.destroy(); });
   g.recap.forEach(function (o) { o.destroy(); });
   G.gameOverUI = null;

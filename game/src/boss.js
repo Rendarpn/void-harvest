@@ -48,6 +48,10 @@ function spawnBoss() {
     sprite: sp, hp: hp, maxHp: hp, phase: 1, speed: BOSS.speed,
     dmg: BOSS.dmg, radius: BOSS.radius, pupils: pupils, eyeCores: eyeCores, eyeHalos: eyeHalos,
     burstCd: 2.5, summonCd: 5, hitCd: 0, flashT: 0,
+    // P3e: eyeScale rescales the gaze offsets when the sprite is staged
+    // smaller (SS3: 480px instead of 660) — BOSS_EYES is calibrated for
+    // 660. Real play never changes it (stays 1).
+    eyeScale: 1,
   };
   G.bossActive = true;
   showToast('BOSS: VOID LEVIATHAN');
@@ -133,7 +137,9 @@ function faceBoss(b) {
   var gy = Math.max(-8, Math.min(18, dy * 0.04));
   // P3: the gaze stack is three layers per eye (halo / magenta almond /
   // white core) — shift all of them by the same gaze offset so the whole
-  // eye looks at the hero, not just a slit.
+  // eye looks at the hero, not just a slit. P3e: eyeScale rescales the
+  // base offsets for a staged smaller sprite (SS3 480px: 480/660).
+  var es = b.eyeScale || 1;
   var layers = [b.pupils, b.eyeCores, b.eyeHalos];
   for (var li = 0; li < layers.length; li++) {
     var arr = layers[li];
@@ -141,7 +147,11 @@ function faceBoss(b) {
     for (var i = 0; i < 2; i++) {
       var e = BOSS_EYES[i], pu = arr[i];
       if (!pu || !pu.active) continue;
-      pu.setPosition(sp.x + (e.x * co - e.y * si) + gx, sp.y + (e.x * si + e.y * co) + gy);
+      // P3e: scale the eye layers too — the almond ellipses were sized
+      // for the 660px head; on a staged 480px head they must shrink or
+      // they overflow the sockets.
+      pu.setScale(es);
+      pu.setPosition(sp.x + (e.x * es * co - e.y * es * si) + gx, sp.y + (e.x * es * si + e.y * es * co) + gy);
     }
   }
 }
@@ -165,7 +175,8 @@ function tickBoss(dt) {
       var a = (i / n) * Math.PI * 2 + G.time;
       var orb = G.scene.add.image(b.sprite.x, b.sprite.y, 'orb');
       orb.setDisplaySize(26, 26); orb.setDepth(7); orb.setTint(0xff4ad8);
-      G.ebullets.push({ sprite: orb, vx: Math.cos(a) * 150, vy: Math.sin(a) * 150, life: 4, dmg: 12, radius: 11 });
+      // P3e: src tags the shooter for the game-over death-cause line.
+      G.ebullets.push({ sprite: orb, vx: Math.cos(a) * 150, vy: Math.sin(a) * 150, life: 4, dmg: 12, radius: 11, src: 'VOID LEVIATHAN' });
     }
     sfxStorm();
   }
