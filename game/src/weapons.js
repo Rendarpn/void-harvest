@@ -58,6 +58,39 @@ function fireShot(spriteKey, x, y, vx, vy, dmg, opts) {
   G.stats.shotsFired += 1;
 }
 
+// P3b: tapered energy-arc ribbon. Kit v1 SS1's orbit is a sweeping
+// CRESCENT with pointed ends, not a closed ring — the P3 double
+// concentric circle read as a plain target ("kayak lingkaran"). A ribbon
+// is a polygon: outer/inner edge points along the sweep with a
+// half-width profile that is fat mid-arc and pinches to a point at both
+// ends, so the trail reads as a scythe slash, never a circle. Two passes
+// per arc (wide faint glow + narrow bright core) give the feathered edge.
+function drawArcRibbon(gfx, cx, cy, r, a0, a1, wMax, color, alpha, rDrift) {
+  var N = 24;
+  rDrift = rDrift || 0;
+  gfx.fillStyle(color, alpha);
+  gfx.beginPath();
+  for (var i = 0; i <= N; i++) {
+    var t = i / N;
+    var a = a0 + (a1 - a0) * t;
+    // Spiral drift: the radius grows along the sweep, so the trail reads
+    // as a vortex/slash spiralling outward, never as a ring segment.
+    var rr = r + rDrift * (t - 0.5);
+    var hw = (wMax / 2) * Math.pow(Math.sin(Math.PI * t), 0.75);
+    var x = cx + Math.cos(a) * (rr + hw), y = cy + Math.sin(a) * (rr + hw);
+    if (i === 0) gfx.moveTo(x, y); else gfx.lineTo(x, y);
+  }
+  for (var j = N; j >= 0; j--) {
+    var t2 = j / N;
+    var a2 = a0 + (a1 - a0) * t2;
+    var rr2 = r + rDrift * (t2 - 0.5);
+    var hw2 = (wMax / 2) * Math.pow(Math.sin(Math.PI * t2), 0.75);
+    gfx.lineTo(cx + Math.cos(a2) * (rr2 - hw2), cy + Math.sin(a2) * (rr2 - hw2));
+  }
+  gfx.closePath();
+  gfx.fillPath();
+}
+
 // One tick of a weapon's auto-fire. Called from the main loop per owned weapon.
 function tickWeapon(w, dt) {
   var def = weaponDef(w.id);
@@ -79,38 +112,75 @@ function tickWeapon(w, dt) {
       if (w.id === 'orbit') im.setTint(0xc07bff);
       w.orbitSprites.push(im);
     }
-    // P3: kit v1 SS1's orbit ring is HUGE (~40% of frame height) with
-    // cyan bolts radiating in every direction. The damage orbit radius
-    // below is UNTOUCHED (balance); this is a purely visual energy ring
-    // + radiating bolts drawn around the hero. Scythe owns the big cyan
-    // ring; the Void Orbit weapon owns a smaller violet ring, so the two
-    // read as kit's double concentric ring instead of one doubled ring.
+    // P3b: kit v1 SS1's orbit is a sweeping CRESCENT (~40% of frame
+    // height) with cyan streaks radiating in every direction. The P3
+    // double concentric FULL CIRCLE read as a plain target/hula-hoop
+    // ("kayak lingkaran"), so there are NO full circles here anymore:
+    // 2-3 tapered energy arcs, each far under 360deg, clustered in one
+    // ~195deg sweep so a big clear gap remains and the trail reads as a
+    // scythe slash / vortex, never a ring. Scythe owns the big cyan arcs;
+    // the Void Orbit weapon owns smaller violet arcs at a different phase.
+    // The damage orbit radius below is UNTOUCHED (balance); this is
+    // purely visual. Radiating bolts + spark dots ride the arcs.
     if (!w.ringFx) {
       w.ringFx = G.scene.add.graphics().setDepth(6);
       w.ringBolts = [];
+      w.arcSparks = [];
       if (w.id === 'scythe') {
         for (var rbi = 0; rbi < 6; rbi++) {
           var rbb = G.scene.add.image(p.x, p.y, 'bolt');
           rbb.setDisplaySize(32, 56).setDepth(6).setTint(0x59f7ff).setAlpha(0.9);
           w.ringBolts.push(rbb);
         }
+        for (var spi = 0; spi < 3; spi++) {
+          var sp = G.scene.add.image(p.x, p.y, 'glow');
+          sp.setDisplaySize(22, 22).setDepth(6).setTint(0x59f7ff).setAlpha(0.8);
+          w.arcSparks.push(sp);
+        }
+      } else {
+        for (var spi2 = 0; spi2 < 2; spi2++) {
+          var sp2 = G.scene.add.image(p.x, p.y, 'glow');
+          sp2.setDisplaySize(16, 16).setDepth(6).setTint(0xc07bff).setAlpha(0.8);
+          w.arcSparks.push(sp2);
+        }
       }
     }
     var ringR = w.id === 'scythe' ? 148 + w.level * 6 : 104 + w.level * 4;
-    var ringCol = w.id === 'scythe' ? 0x59f7ff : 0xc07bff;
+    var base = w.angle;
     w.ringFx.clear();
-    w.ringFx.lineStyle(11, ringCol, 0.55);
-    w.ringFx.strokeCircle(p.x, p.y, ringR);
-    w.ringFx.lineStyle(4, 0x9fe8ff, 0.8);
-    w.ringFx.strokeCircle(p.x, p.y, ringR - 9);
-    // Rotating bright arc segments so the ring reads as live energy.
-    w.ringFx.lineStyle(8, 0xbffbff, 0.9);
-    var arc0 = w.angle * 1.4;
-    for (var ai = 0; ai < 3; ai++) {
-      var sa = arc0 + ai * (Math.PI * 2 / 3);
-      w.ringFx.beginPath();
-      w.ringFx.arc(p.x, p.y, ringR, sa, sa + 0.9);
-      w.ringFx.strokePath();
+    if (w.id === 'scythe') {
+      // Main arc: 149deg sweep, spiralling outward (+26px over the sweep).
+      // Inner arc: 115deg, tucked inside the main sweep. Outer arc: 86deg,
+      // leading the sweep. Union -0.9..2.5 rad = 195deg; the remaining
+      // 165deg is empty sky.
+      drawArcRibbon(w.ringFx, p.x, p.y, ringR, base - 0.4, base + 2.2, 34, 0x59f7ff, 0.20, 26);
+      drawArcRibbon(w.ringFx, p.x, p.y, ringR, base - 0.4, base + 2.2, 15, 0xbffbff, 0.85, 26);
+      drawArcRibbon(w.ringFx, p.x, p.y, ringR - 24, base + 0.5, base + 2.5, 22, 0x59f7ff, 0.16, 14);
+      drawArcRibbon(w.ringFx, p.x, p.y, ringR - 24, base + 0.5, base + 2.5, 9, 0x9fe8ff, 0.70, 14);
+      drawArcRibbon(w.ringFx, p.x, p.y, ringR + 22, base - 0.9, base + 0.6, 16, 0x59f7ff, 0.14, 10);
+      drawArcRibbon(w.ringFx, p.x, p.y, ringR + 22, base - 0.9, base + 0.6, 7, 0xbffbff, 0.55, 10);
+      var sparkA = [base + 0.3, base + 1.2, base + 2.1];
+      for (var si = 0; si < w.arcSparks.length; si++) {
+        w.arcSparks[si].setPosition(p.x + Math.cos(sparkA[si]) * ringR, p.y + Math.sin(sparkA[si]) * ringR);
+        w.arcSparks[si].setAlpha(0.5 + 0.4 * Math.sin(G.time * 7 + si * 2.1));
+      }
+    } else {
+      // Void Orbit: one faint violet arc (120deg) + a smaller echo arc.
+      // Phased only +0.6 rad from the scythe sweep — NOT +2.4, which put
+      // the violet arc inside the scythe's empty gap and let the two
+      // weapons jointly re-draw a near-full circle. Both weapons now
+      // share the SAME ~150deg gap, so the union still reads as a
+      // crescent, never a ring.
+      var ob = w.angle + 0.6;
+      drawArcRibbon(w.ringFx, p.x, p.y, ringR, ob, ob + 2.1, 20, 0xc07bff, 0.18, 14);
+      drawArcRibbon(w.ringFx, p.x, p.y, ringR, ob, ob + 2.1, 9, 0xe0b3ff, 0.70, 14);
+      drawArcRibbon(w.ringFx, p.x, p.y, ringR - 15, ob + 0.4, ob + 1.5, 12, 0xc07bff, 0.14, 8);
+      drawArcRibbon(w.ringFx, p.x, p.y, ringR - 15, ob + 0.4, ob + 1.5, 5, 0xe0b3ff, 0.50, 8);
+      var sparkB = [ob + 0.5, ob + 1.6];
+      for (var si2 = 0; si2 < w.arcSparks.length; si2++) {
+        w.arcSparks[si2].setPosition(p.x + Math.cos(sparkB[si2]) * ringR, p.y + Math.sin(sparkB[si2]) * ringR);
+        w.arcSparks[si2].setAlpha(0.5 + 0.4 * Math.sin(G.time * 7 + si2 * 2.4));
+      }
     }
     for (var bi2 = 0; bi2 < w.ringBolts.length; bi2++) {
       var ba = w.angle + (bi2 / w.ringBolts.length) * Math.PI * 2;

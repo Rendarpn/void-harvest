@@ -391,8 +391,10 @@ function startRun() {
     var w = G.weapons[i];
     if (w.orbitSprites) w.orbitSprites.forEach(function (s) { s.destroy(); });
     // P3: destroy the visual orbit ring + radiating bolts with the blades.
+    // P3b: same for the arc sparks (energy dots riding the arcs).
     if (w.ringFx) w.ringFx.destroy();
     if (w.ringBolts) w.ringBolts.forEach(function (s) { s.destroy(); });
+    if (w.arcSparks) w.arcSparks.forEach(function (s) { s.destroy(); });
     if (w.auraSprite) w.auraSprite.destroy();
   }
   if (G.boss) { destroyBossSprites(G.boss); }

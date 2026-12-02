@@ -336,7 +336,9 @@ function buildGameOver() {
     shadow: { offsetX: 0, offsetY: 0, color: '#ff9d00', blur: 14, stroke: true, fill: true },
   }).setOrigin(0.5).setDepth(41).setScrollFactor(0);
   // P3: kit v1 SS4 puts the stats INSIDE a cyan-bordered box.
-  g.statBox = scene.add.rectangle(640, 281, 680, 142, 0x0d0618, 0.88)
+  // P3b: box tightened (134 tall, rows 42px apart) so the restart line
+  // fits in the gap below it — see below.
+  g.statBox = scene.add.rectangle(640, 274, 680, 134, 0x0d0618, 0.88)
     .setStrokeStyle(3, 0x59f7ff).setDepth(40).setScrollFactor(0);
   var rows = [
     ['WAVE REACHED', '' + G.wave, 'BEST COMBO', 'x' + G.bestCombo],
@@ -345,7 +347,7 @@ function buildGameOver() {
   ];
   g.stats = [];
   for (var r = 0; r < rows.length; r++) {
-    var y = 240 + r * 44;
+    var y = 234 + r * 42;
     g.stats.push(scene.add.text(330, y, rows[r][0], {
       fontFamily: 'Arial Black, Arial', fontSize: '17px', color: '#8fa8c8',
     }).setOrigin(0, 0.5).setDepth(41).setScrollFactor(0));
@@ -398,11 +400,14 @@ function buildGameOver() {
     }
   }
   var feats = G.feats.length ? 'FEATS: ' + G.feats.join(' · ') : 'FEATS: none yet';
-  g.feats = scene.add.text(640, 584, feats, {
+  g.feats = scene.add.text(640, 560, feats, {
     fontFamily: 'Arial', fontSize: '16px', color: '#cfe8ff', align: 'center',
     wordWrap: { width: 900 },
   }).setOrigin(0.5, 0).setDepth(41).setScrollFactor(0);
-  g.restart = scene.add.text(640, 618, 'PRESS R OR CLICK TO PLAY AGAIN', {
+  // P3b: the restart line used to sit at y618, right on top of the fallen
+  // hero. It now lives in the gap between the stat box (bottom 341) and
+  // BUILD RECAP (~387) so the whole bottom strip belongs to the hero.
+  g.restart = scene.add.text(640, 366, 'PRESS R OR CLICK TO PLAY AGAIN', {
     fontFamily: 'Arial Black, Arial', fontSize: '20px', color: '#59f7ff',
   }).setOrigin(0.5).setDepth(41).setScrollFactor(0).setInteractive({ useHandCursor: true });
   g.restart.on('pointerdown', function () { startRun(); });
@@ -412,7 +417,10 @@ function buildGameOver() {
   // 0.9 at y675: spans y633..717, 3px clear of the bottom edge and 5px
   // below the restart line (bottom ~628). Kit v1 SS4: the body reads as a
   // clear cyan figure lying on its back, arms spread — that is the point.
-  g.fallen = scene.add.image(640, 675, 'hero-down').setDisplaySize(84, 136)
+  // P3b: 1.5x bigger still (126x204, rotated -> 204 wide x 126 tall) at
+  // y652: spans y589..715, x538..742 — fully clear of the feats line
+  // (bottom ~579) and of the restart line, which moved up to y366.
+  g.fallen = scene.add.image(640, 652, 'hero-down').setDisplaySize(126, 204)
     .setAngle(90).setAlpha(0.9).setDepth(41).setScrollFactor(0);
   G.gameOverUI = g;
 }
