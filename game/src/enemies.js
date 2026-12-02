@@ -1,15 +1,15 @@
 // VOID HARVEST — enemy roster (10 types + elite + boss) and the spawn director.
 var ENEMY_TYPES = [
-  { id: 'blob',     name: 'Void Blob',  sprite: 'blob',     hp: 10, speed: 42, dmg: 10, radius: 26, xp: 1, gold: 1, weight: 10, minWave: 1 },
-  { id: 'wisp',     name: 'Wisp',       sprite: 'wisp',     hp: 4,  speed: 120, dmg: 5, radius: 14, xp: 1, gold: 1, weight: 6,  minWave: 1 },
-  { id: 'spitter',  name: 'Spitter',    sprite: 'spitter',  hp: 14, speed: 38, dmg: 8, radius: 26, xp: 2, gold: 1, weight: 5,  minWave: 2 },
-  { id: 'dasher',   name: 'Dasher',     sprite: 'dasher',   hp: 8,  speed: 70, dmg: 15, radius: 20, xp: 2, gold: 2, weight: 5,  minWave: 2 },
-  { id: 'spiker',   name: 'Spiker',     sprite: 'spiker',   hp: 20, speed: 36, dmg: 12, radius: 26, xp: 2, gold: 2, weight: 4,  minWave: 3 },
-  { id: 'ghost',    name: 'Ghost',      sprite: 'ghost',    hp: 12, speed: 66, dmg: 10, radius: 22, xp: 2, gold: 2, weight: 4,  minWave: 3 },
-  { id: 'charger',  name: 'Charger',    sprite: 'charger',  hp: 16, speed: 55, dmg: 20, radius: 24, xp: 3, gold: 2, weight: 4,  minWave: 4 },
-  { id: 'healer',   name: 'Healer',     sprite: 'healer',   hp: 18, speed: 40, dmg: 8, radius: 24, xp: 3, gold: 3, weight: 3,  minWave: 4 },
-  { id: 'splitter', name: 'Splitter',   sprite: 'splitter', hp: 22, speed: 44, dmg: 12, radius: 26, xp: 3, gold: 2, weight: 3,  minWave: 5 },
-  { id: 'brute',    name: 'Brute',      sprite: 'brute',    hp: 60, speed: 30, dmg: 25, radius: 34, xp: 5, gold: 5, weight: 3,  minWave: 5 },
+  { id: 'blob',     name: 'Void Blob',  sprite: 'blob',     hp: 10, speed: 42, dmg: 10, radius: 39, xp: 1, gold: 1, weight: 10, minWave: 1 },
+  { id: 'wisp',     name: 'Wisp',       sprite: 'wisp',     hp: 4,  speed: 120, dmg: 5, radius: 21, xp: 1, gold: 1, weight: 6,  minWave: 1 },
+  { id: 'spitter',  name: 'Spitter',    sprite: 'spitter',  hp: 14, speed: 38, dmg: 8, radius: 39, xp: 2, gold: 1, weight: 5,  minWave: 2 },
+  { id: 'dasher',   name: 'Dasher',     sprite: 'dasher',   hp: 8,  speed: 70, dmg: 15, radius: 30, xp: 2, gold: 2, weight: 5,  minWave: 2 },
+  { id: 'spiker',   name: 'Spiker',     sprite: 'spiker',   hp: 20, speed: 36, dmg: 12, radius: 39, xp: 2, gold: 2, weight: 4,  minWave: 3 },
+  { id: 'ghost',    name: 'Ghost',      sprite: 'ghost',    hp: 12, speed: 66, dmg: 10, radius: 33, xp: 2, gold: 2, weight: 4,  minWave: 3 },
+  { id: 'charger',  name: 'Charger',    sprite: 'charger',  hp: 16, speed: 55, dmg: 20, radius: 36, xp: 3, gold: 2, weight: 4,  minWave: 4 },
+  { id: 'healer',   name: 'Healer',     sprite: 'healer',   hp: 18, speed: 40, dmg: 8, radius: 36, xp: 3, gold: 3, weight: 3,  minWave: 4 },
+  { id: 'splitter', name: 'Splitter',   sprite: 'splitter', hp: 22, speed: 44, dmg: 12, radius: 39, xp: 3, gold: 2, weight: 3,  minWave: 5 },
+  { id: 'brute',    name: 'Brute',      sprite: 'brute',    hp: 60, speed: 30, dmg: 25, radius: 51, xp: 5, gold: 5, weight: 3,  minWave: 5 },
 ];
 
 function enemyType(id) {
@@ -63,7 +63,7 @@ function spawnEnemy(typeId, x, y, elite) {
   var crown = null;
   if (elite) {
     crown = G.scene.add.image(x, y - t.radius - 8, 'crown');
-    crown.setDisplaySize(26, 20); crown.setDepth(6);
+    crown.setDisplaySize(40, 30); crown.setDepth(6);
   }
   var e = {
     type: t, sprite: sp, crown: crown, elite: !!elite,
@@ -89,7 +89,7 @@ function killEnemy(e, awardScore) {
   if (e.type.id === 'splitter') {
     for (var i = 0; i < 2; i++) {
       var m = spawnEnemy('blob', x + (Math.random() * 40 - 20), y + (Math.random() * 40 - 20), false);
-      m.hp = 5; m.maxHp = 5; m.sprite.setDisplaySize(28, 28); m.radius = 14;
+      m.hp = 5; m.maxHp = 5; m.sprite.setDisplaySize(40, 40); m.radius = 20;
     }
   }
   dropLoot(x, y, e);
@@ -109,18 +109,18 @@ function dropLoot(x, y, e) {
   var gems = e.elite ? 3 : 1;
   for (var i = 0; i < gems; i++) {
     var g = G.scene.add.image(x + (Math.random() * 36 - 18), y + (Math.random() * 36 - 18), 'gem');
-    g.setDisplaySize(20, 20); g.setDepth(3);
+    g.setDisplaySize(30, 30); g.setDepth(3);
     G.gems.push({ sprite: g, value: e.type.xp, vx: 0, vy: 0 });
   }
   var coins = e.elite ? 5 : (Math.random() < 0.45 ? 1 : 0);
   for (var j = 0; j < coins; j++) {
     var c = G.scene.add.image(x + (Math.random() * 44 - 22), y + (Math.random() * 44 - 22), 'coin');
-    c.setDisplaySize(18, 18); c.setDepth(3);
+    c.setDisplaySize(26, 26); c.setDepth(3);
     G.coins.push({ sprite: c, value: e.type.gold, vx: 0, vy: 0 });
   }
   if (e.elite) {
     var ch = G.scene.add.image(x, y, 'chest');
-    ch.setDisplaySize(44, 36); ch.setDepth(3);
+    ch.setDisplaySize(60, 48); ch.setDepth(3);
     G.chests.push({ sprite: ch });
   }
 }

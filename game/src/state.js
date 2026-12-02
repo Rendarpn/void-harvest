@@ -1,4 +1,8 @@
 // VOID HARVEST — run state. One global object; every other file reads/writes G.
+// P1: hero collision radius, matching the 100px-wide hero display
+// (was 26 at 62px wide). Used for contact, bullets and pickups.
+var PLAYER_RADIUS = 42;
+
 var G = {
   phase: 'title', // title | playing | draft | gameover | paused
   score: 0, gold: 0, goldEarned: 0, kills: 0,

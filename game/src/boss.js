@@ -5,14 +5,16 @@ var BOSS = {
   baseHp: 900,
   speed: 34,
   dmg: 30,
-  radius: 95,
+  radius: 270, // P1: matches the 660px display (was 95 @ 230px) so shots/orbit/aura hit the visual head
 };
 
 function spawnBoss() {
   var scene = G.scene;
   var hp = Math.round(BOSS.baseHp * (1 + 0.5 * (Math.floor(G.wave / 5) - 1)));
   var sp = scene.add.image(640, 150, BOSS.sprite);
-  sp.setDisplaySize(230, 230);
+  // P1: Leviathan head 660px on screen, ~52% of frame width (kit v2 SS3),
+  // up from 230px (~18% in v1's 25%-of-frame render).
+  sp.setDisplaySize(660, 660);
   sp.setDepth(6);
   G.boss = {
     sprite: sp, hp: hp, maxHp: hp, phase: 1, speed: BOSS.speed,
@@ -56,11 +58,11 @@ function killBoss() {
   gainGold(120);
   // Boss drops a chest and a shower of gems.
   var ch = G.scene.add.image(640, 360, 'chest');
-  ch.setDisplaySize(52, 44); ch.setDepth(3);
+  ch.setDisplaySize(70, 58); ch.setDepth(3);
   G.chests.push({ sprite: ch });
   for (var i = 0; i < 8; i++) {
     var g = G.scene.add.image(640 + (Math.random() * 160 - 80), 360 + (Math.random() * 120 - 60), 'gem');
-    g.setDisplaySize(20, 20); g.setDepth(3);
+    g.setDisplaySize(30, 30); g.setDepth(3);
     G.gems.push({ sprite: g, value: 3, vx: 0, vy: 0 });
   }
   if (G.hud) hideBossBar();

@@ -71,7 +71,8 @@ function tickWeapon(w, dt) {
     if (!w.orbitSprites) w.orbitSprites = [];
     while (w.orbitSprites.length < n) {
       var im = G.scene.add.image(p.x, p.y, w.id === 'orbit' ? 'orb' : 'slash');
-      im.setDisplaySize(w.id === 'orbit' ? 30 : 44, w.id === 'orbit' ? 30 : 44);
+      // P1: blades/orbs scale with the bigger hero (was 44 / 30).
+      im.setDisplaySize(w.id === 'orbit' ? 40 : 60, w.id === 'orbit' ? 40 : 60);
       im.setDepth(6);
       if (w.id === 'orbit') im.setTint(0xc07bff);
       w.orbitSprites.push(im);
@@ -86,13 +87,13 @@ function tickWeapon(w, dt) {
       for (var j = G.enemies.length - 1; j >= 0; j--) {
         var e = G.enemies[j];
         if (e._orbitHit && e._orbitHit > G.time - 0.35) continue;
-        if (Math.hypot(e.sprite.x - ox, e.sprite.y - oy) < e.radius + 26) {
+        if (Math.hypot(e.sprite.x - ox, e.sprite.y - oy) < e.radius + 30) {
           e._orbitHit = G.time;
           var r = rollDamage(def.baseDmg * (1 + 0.25 * (w.level - 1)) * (w.evolved ? 2 : 1));
           damageEnemy(e, r.dmg, r.crit);
         }
       }
-      if (G.bossActive && G.boss && Math.hypot(G.boss.sprite.x - ox, G.boss.sprite.y - oy) < G.boss.radius + 26) {
+      if (G.bossActive && G.boss && Math.hypot(G.boss.sprite.x - ox, G.boss.sprite.y - oy) < G.boss.radius + 30) {
         if (!G.boss._orbitHit || G.boss._orbitHit <= G.time - 0.35) {
           G.boss._orbitHit = G.time;
           var rb = rollDamage(def.baseDmg * (1 + 0.25 * (w.level - 1)) * (w.evolved ? 2 : 1));

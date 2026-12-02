@@ -33,8 +33,13 @@ function createGame() {
   try {
     G.best = parseInt(localStorage.getItem('void-harvest-best') || '0', 10) || 0;
   } catch (e) { G.best = 0; }
-  this.add.image(640, 360, 'arena').setDepth(0);
-  G.player = this.add.image(640, 380, 'hero-down').setDisplaySize(62, 78).setDepth(10);
+  // P1: the arena texture is drawn 1.5x upscaled (1920x1080) so its grid
+  // cells render ~135px, kit v2 scale — the camera stays at zoom 1, which
+  // keeps every HUD/title/draft/game-over object exactly screen-fixed.
+  this.add.image(640, 360, 'arena').setDisplaySize(1920, 1080).setDepth(0);
+  // P1: hero 100x126 world -> 100x126 on screen, ~17.5% of frame height
+  // (kit v2 SS1), up from 62x78 (~8%). PLAYER_RADIUS in state.js matches.
+  G.player = this.add.image(640, 380, 'hero-down').setDisplaySize(100, 126).setDepth(10);
   G.player.setVisible(false);
   buildHUD();
   bindInput();

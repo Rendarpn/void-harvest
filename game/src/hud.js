@@ -41,6 +41,21 @@ function buildHUD() {
     fontFamily: 'Arial Black, Arial', fontSize: '24px', color: '#ffd24a',
   }).setOrigin(1, 0).setDepth(20);
 
+  // --- P1: thick-bordered panels behind the three top HUD groups, kit v2 style
+  // (cyan left, magenta centre, gold right). Depth 19 sits under the text (20).
+  h.panels = [];
+  var panelDefs = [
+    { x: 8, y: 6, w: 280, h: 84, stroke: 0x59f7ff },
+    { x: 430, y: 6, w: 420, h: 130, stroke: 0xff4ad8 },
+    { x: 1010, y: 6, w: 262, h: 74, stroke: 0xffd24a },
+  ];
+  for (var pi2 = 0; pi2 < panelDefs.length; pi2++) {
+    var pd = panelDefs[pi2];
+    var pn = scene.add.rectangle(pd.x, pd.y, pd.w, pd.h, 0x12081f, 0.88)
+      .setOrigin(0, 0).setStrokeStyle(3, pd.stroke).setDepth(19);
+    h.panels.push(pn);
+  }
+
   // --- boss bar (hidden until a boss spawns) ---
   // Label sits fully above the bar with a clear gap (label glyph bottom
   // ~153, bar top 174); previously y=144 put it touching the bar top.
@@ -93,6 +108,10 @@ function buildHUD() {
     fontFamily: 'Arial Black, Arial', fontSize: '16px', color: '#1a0a2e',
     backgroundColor: '#ffd24a', padding: { x: 10, y: 5 },
   }).setOrigin(1, 0).setDepth(21).setVisible(false);
+
+  // P1: the camera is zoomed 1.5x and follows the player, so every HUD
+  // object must be screen-fixed or it scrolls away with the world.
+  scene.children.list.forEach(function (o) { if (o.depth >= 19) o.setScrollFactor(0); });
 
   refreshTopHUD(); refreshXpBar(); refreshSlots();
 }
@@ -194,7 +213,7 @@ function showToast(text) {
   var t = scene.add.text(640, 560, text, {
     fontFamily: 'Arial Black, Arial', fontSize: '20px', color: '#ffd24a',
     backgroundColor: '#1a0a2ecc', padding: { x: 14, y: 6 },
-  }).setOrigin(0.5).setDepth(30);
+  }).setOrigin(0.5).setDepth(30).setScrollFactor(0);
   h.toasts.push(t);
   scene.tweens.add({
     targets: t, alpha: 0, delay: 2000, duration: 400,
@@ -217,7 +236,7 @@ function spawnDamageNumber(x, y, n, isCrit) {
   var txt = scene.add.text(jx, jy, '' + n, {
     fontFamily: 'Arial Black, Arial', fontSize: isCrit ? '26px' : '19px',
     color: isCrit ? '#ffd24a' : '#ffffff', stroke: '#000000', strokeThickness: 4,
-  }).setOrigin(0.5).setDepth(25);
+  }).setOrigin(0.5).setDepth(25).setScrollFactor(0);
   scene.tweens.add({
     targets: txt, y: jy - 44, alpha: 0, duration: 650,
     onComplete: function () { txt.destroy(); },
@@ -230,6 +249,7 @@ function setHUDVisible(v) {
     h.timeText, h.rankChip, h.killsText, h.comboText, h.xpBack, h.xpFill,
     h.xpText, h.arcanaIcon, h.arcanaLabel, h.evoBadge];
   for (var i = 0; i < list.length; i++) if (list[i]) list[i].setVisible(v);
+  for (var pi = 0; pi < h.panels.length; pi++) h.panels[pi].setVisible(v);
   for (var j = 0; j < 3; j++) h.hearts[j].setVisible(v);
   for (var k = 0; k < 8; k++) {
     h.weaponSlots[k].frame.setVisible(v);
@@ -250,26 +270,26 @@ function buildTitle() {
   var scene = G.scene;
   setHUDVisible(false);
   var g = {};
-  g.dim = scene.add.image(640, 360, 'arena').setTint(0x000000).setAlpha(0.55).setDepth(40);
+  g.dim = scene.add.image(640, 360, 'arena').setTint(0x000000).setAlpha(0.55).setDepth(40).setScrollFactor(0);
   g.title = scene.add.text(640, 170, 'VOID HARVEST', {
     fontFamily: 'Arial Black, Arial', fontSize: '72px', color: '#59f7ff',
     stroke: '#12081f', strokeThickness: 8,
-  }).setOrigin(0.5).setDepth(41);
+  }).setOrigin(0.5).setDepth(41).setScrollFactor(0);
   g.sub = scene.add.text(640, 250, 'WASD / ARROWS — MOVE. WEAPONS FIRE ON THEIR OWN.\nSURVIVE THE HORDE. HARVEST THE VOID.', {
     fontFamily: 'Arial', fontSize: '20px', color: '#cfe8ff', align: 'center', lineSpacing: 8,
-  }).setOrigin(0.5).setDepth(41);
+  }).setOrigin(0.5).setDepth(41).setScrollFactor(0);
   g.best = scene.add.text(640, 330, G.best > 0 ? 'BEST SCORE: ' + G.best : 'NO RUNS YET — GOOD LUCK, HARVESTER', {
     fontFamily: 'Arial Black, Arial', fontSize: '18px', color: '#ffd24a',
-  }).setOrigin(0.5).setDepth(41);
+  }).setOrigin(0.5).setDepth(41).setScrollFactor(0);
   g.start = scene.add.text(640, 420, '▶  START  [ENTER]', {
     fontFamily: 'Arial Black, Arial', fontSize: '30px', color: '#1a0a2e',
     backgroundColor: '#59f7ff', padding: { x: 26, y: 12 },
-  }).setOrigin(0.5).setDepth(41).setInteractive({ useHandCursor: true });
+  }).setOrigin(0.5).setDepth(41).setScrollFactor(0).setInteractive({ useHandCursor: true });
   g.start.on('pointerdown', function () { startRun(); });
   g.hint = scene.add.text(640, 500, '1-3 pick cards · R reroll draft · R restart · P pause · M mute', {
     fontFamily: 'Arial', fontSize: '16px', color: '#8fa8c8',
-  }).setOrigin(0.5).setDepth(41);
-  g.hero = scene.add.image(640, 610, 'hero-down').setDisplaySize(84, 110).setDepth(41);
+  }).setOrigin(0.5).setDepth(41).setScrollFactor(0);
+  g.hero = scene.add.image(640, 610, 'hero-down').setDisplaySize(84, 110).setDepth(41).setScrollFactor(0);
   G.titleUI = g;
 }
 
@@ -285,17 +305,17 @@ function buildGameOver() {
   var scene = G.scene;
   setHUDVisible(false);
   var g = {};
-  g.dim = scene.add.image(640, 360, 'arena').setTint(0x000000).setAlpha(0.78).setDepth(40);
+  g.dim = scene.add.image(640, 360, 'arena').setTint(0x000000).setAlpha(0.78).setDepth(40).setScrollFactor(0);
   g.title = scene.add.text(640, 74, 'GAME OVER', {
     fontFamily: 'Arial Black, Arial', fontSize: '64px', color: '#ff5a2e',
     stroke: '#12081f', strokeThickness: 8,
-  }).setOrigin(0.5).setDepth(41);
+  }).setOrigin(0.5).setDepth(41).setScrollFactor(0);
   g.rank = scene.add.text(640, 140, 'RANK: ' + rankFor(G.score), {
     fontFamily: 'Arial Black, Arial', fontSize: '26px', color: '#ffd24a',
-  }).setOrigin(0.5).setDepth(41);
+  }).setOrigin(0.5).setDepth(41).setScrollFactor(0);
   g.score = scene.add.text(640, 178, 'FINAL SCORE ' + G.score, {
     fontFamily: 'Arial Black, Arial', fontSize: '34px', color: '#ffffff',
-  }).setOrigin(0.5).setDepth(41);
+  }).setOrigin(0.5).setDepth(41).setScrollFactor(0);
   var rows = [
     ['WAVE REACHED', '' + G.wave, 'BEST COMBO', 'x' + G.bestCombo],
     ['KILLS', '' + G.kills, 'EVOLUTIONS', '' + G.evolutions],
@@ -306,41 +326,41 @@ function buildGameOver() {
     var y = 240 + r * 44;
     g.stats.push(scene.add.text(330, y, rows[r][0], {
       fontFamily: 'Arial Black, Arial', fontSize: '17px', color: '#8fa8c8',
-    }).setOrigin(0, 0.5).setDepth(41));
+    }).setOrigin(0, 0.5).setDepth(41).setScrollFactor(0));
     g.stats.push(scene.add.text(560, y, rows[r][1], {
       fontFamily: 'Arial Black, Arial', fontSize: '24px', color: '#59f7ff',
-    }).setOrigin(1, 0.5).setDepth(41));
+    }).setOrigin(1, 0.5).setDepth(41).setScrollFactor(0));
     g.stats.push(scene.add.text(720, y, rows[r][2], {
       fontFamily: 'Arial Black, Arial', fontSize: '17px', color: '#8fa8c8',
-    }).setOrigin(0, 0.5).setDepth(41));
+    }).setOrigin(0, 0.5).setDepth(41).setScrollFactor(0));
     g.stats.push(scene.add.text(950, y, rows[r][3], {
       fontFamily: 'Arial Black, Arial', fontSize: '24px', color: '#59f7ff',
-    }).setOrigin(1, 0.5).setDepth(41));
+    }).setOrigin(1, 0.5).setDepth(41).setScrollFactor(0));
   }
   // Build recap: weapon icons + level, gold tint for evolved; passives; arcana.
   g.recapLabel = scene.add.text(330, 396, 'BUILD RECAP', {
     fontFamily: 'Arial Black, Arial', fontSize: '17px', color: '#ffd24a',
-  }).setOrigin(0, 0.5).setDepth(41);
+  }).setOrigin(0, 0.5).setDepth(41).setScrollFactor(0);
   g.recap = [];
   var rx = 330;
   for (var wi = 0; wi < G.weapons.length; wi++) {
     var w = G.weapons[wi], def = weaponDef(w.id);
     var ic = scene.add.image(rx, 440, w.evolved ? (w.evoIcon || def.icon) : def.icon)
-      .setDisplaySize(46, 46).setDepth(41);
+      .setDisplaySize(46, 46).setDepth(41).setScrollFactor(0);
     if (w.evolved) ic.setTint(0xffd24a);
     var lv = scene.add.text(rx, 470, 'Lv' + w.level + (w.evolved ? ' EVO' : ''), {
       fontFamily: 'Arial', fontSize: '12px', color: w.evolved ? '#ffd24a' : '#cfe8ff',
-    }).setOrigin(0.5, 0).setDepth(41);
+    }).setOrigin(0.5, 0).setDepth(41).setScrollFactor(0);
     g.recap.push(ic, lv);
     rx += 62;
   }
   rx = 330;
   for (var pi = 0; pi < G.passives.length; pi++) {
     var p = G.passives[pi], pd = passiveDef(p.id);
-    var pic = scene.add.image(rx, 516, pd.icon).setDisplaySize(40, 40).setDepth(41);
+    var pic = scene.add.image(rx, 516, pd.icon).setDisplaySize(40, 40).setDepth(41).setScrollFactor(0);
     var plv = scene.add.text(rx, 542, 'Lv' + p.level, {
       fontFamily: 'Arial', fontSize: '12px', color: '#ff9fe8',
-    }).setOrigin(0.5, 0).setDepth(41);
+    }).setOrigin(0.5, 0).setDepth(41).setScrollFactor(0);
     g.recap.push(pic, plv);
     rx += 56;
   }
@@ -348,29 +368,34 @@ function buildGameOver() {
     var arc = null;
     for (var k = 0; k < ARCANA_CARDS.length; k++) if (ARCANA_CARDS[k].id === G.arcana) arc = ARCANA_CARDS[k];
     if (arc) {
-      var aic = scene.add.image(950, 440, arc.icon).setDisplaySize(64, 64).setDepth(41);
+      var aic = scene.add.image(950, 440, arc.icon).setDisplaySize(64, 64).setDepth(41).setScrollFactor(0);
       var atv = scene.add.text(950, 480, 'ARCANA ' + G.arcanaName, {
         fontFamily: 'Arial Black, Arial', fontSize: '14px', color: '#ffd24a',
-      }).setOrigin(0.5, 0).setDepth(41);
+      }).setOrigin(0.5, 0).setDepth(41).setScrollFactor(0);
       g.recap.push(aic, atv);
     }
   }
   var feats = G.feats.length ? 'FEATS: ' + G.feats.join(' · ') : 'FEATS: none yet';
-  g.feats = scene.add.text(640, 596, feats, {
+  g.feats = scene.add.text(640, 588, feats, {
     fontFamily: 'Arial', fontSize: '16px', color: '#cfe8ff', align: 'center',
     wordWrap: { width: 900 },
-  }).setOrigin(0.5, 0).setDepth(41);
-  g.restart = scene.add.text(640, 646, 'PRESS R OR CLICK TO PLAY AGAIN', {
+  }).setOrigin(0.5, 0).setDepth(41).setScrollFactor(0);
+  g.restart = scene.add.text(640, 628, 'PRESS R OR CLICK TO PLAY AGAIN', {
     fontFamily: 'Arial Black, Arial', fontSize: '20px', color: '#59f7ff',
-  }).setOrigin(0.5).setDepth(41).setInteractive({ useHandCursor: true });
+  }).setOrigin(0.5).setDepth(41).setScrollFactor(0).setInteractive({ useHandCursor: true });
   g.restart.on('pointerdown', function () { startRun(); });
+  // P1: fallen hero lying faintly at the bottom edge, kit v2 SS4. The sprite
+  // is portrait, so display (80,128) + 90deg rotation renders ~128 wide x
+  // ~80 tall, head to the right, under the restart line (y 640..720).
+  g.fallen = scene.add.image(640, 680, 'hero-down').setDisplaySize(80, 128)
+    .setAngle(90).setAlpha(0.55).setDepth(40).setScrollFactor(0);
   G.gameOverUI = g;
 }
 
 function hideGameOver() {
   if (!G.gameOverUI) return;
   var g = G.gameOverUI;
-  [g.dim, g.title, g.rank, g.score, g.recapLabel, g.feats, g.restart].forEach(function (o) { o.destroy(); });
+  [g.dim, g.title, g.rank, g.score, g.recapLabel, g.feats, g.restart, g.fallen].forEach(function (o) { o.destroy(); });
   g.stats.forEach(function (o) { o.destroy(); });
   g.recap.forEach(function (o) { o.destroy(); });
   G.gameOverUI = null;

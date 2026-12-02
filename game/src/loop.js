@@ -19,8 +19,8 @@ function update(time, delta) {
   var len = Math.hypot(kx, ky) || 1;
   G.playerVx = (kx / len) * G.moveSpeed * (kx || ky ? 1 : 0);
   G.playerVy = (ky / len) * G.moveSpeed * (kx || ky ? 1 : 0);
-  p.x = Math.max(24, Math.min(1256, p.x + G.playerVx * dt));
-  p.y = Math.max(140, Math.min(600, p.y + G.playerVy * dt));
+  p.x = Math.max(50, Math.min(1230, p.x + G.playerVx * dt));
+  p.y = Math.max(150, Math.min(600, p.y + G.playerVy * dt));
   if (Math.abs(kx) > Math.abs(ky)) G.facing = kx > 0 ? 'right' : 'left';
   else if (ky !== 0) G.facing = ky > 0 ? 'down' : 'up';
   p.setTexture('hero-' + G.facing);
@@ -182,7 +182,7 @@ function updateEnemies(dt) {
     if (e.crown) e.crown.setPosition(sp.x, sp.y - e.radius - 8);
 
     // --- contact damage ---
-    if (d < e.radius + 26 && e.hitCd <= 0) {
+    if (d < e.radius + PLAYER_RADIUS && e.hitCd <= 0) {
       e.hitCd = 0.9;
       hurtPlayer(e.dmg, sp.x, sp.y);
     }
@@ -198,8 +198,8 @@ function hurtPlayer(dmg, fromX, fromY) {
   G.scene.time.delayedCall(120, function () { if (p.active) p.clearTint(); });
   // Knockback away from the hit.
   var dx = p.x - fromX, dy = p.y - fromY, d = Math.hypot(dx, dy) || 1;
-  p.x = Math.max(24, Math.min(1256, p.x + (dx / d) * 26));
-  p.y = Math.max(140, Math.min(600, p.y + (dy / d) * 26));
+  p.x = Math.max(50, Math.min(1230, p.x + (dx / d) * 42));
+  p.y = Math.max(150, Math.min(600, p.y + (dy / d) * 42));
   if (G.hud) refreshTopHUD();
   if (G.hp <= 0) gameOver();
 }
@@ -260,7 +260,7 @@ function updateEnemyBullets(dt) {
     b.sprite.x += b.vx * dt;
     b.sprite.y += b.vy * dt;
     var dead = b.life <= 0 || b.sprite.x < -30 || b.sprite.x > 1310 || b.sprite.y < -30 || b.sprite.y > 750;
-    if (!dead && Math.hypot(p.x - b.sprite.x, p.y - b.sprite.y) < 26 + b.radius) {
+    if (!dead && Math.hypot(p.x - b.sprite.x, p.y - b.sprite.y) < PLAYER_RADIUS + b.radius) {
       hurtPlayer(b.dmg, b.sprite.x, b.sprite.y);
       dead = true;
     }
@@ -278,7 +278,7 @@ function updatePickups(dt) {
       it.sprite.x += ((p.x - it.sprite.x) / (d || 1)) * 420 * dt;
       it.sprite.y += ((p.y - it.sprite.y) / (d || 1)) * 420 * dt;
     }
-    if (d < 30) {
+    if (d < 48) {
       gainXp(it.value);
       sfxPickup();
       it.sprite.destroy();
@@ -292,7 +292,7 @@ function updatePickups(dt) {
       it.sprite.x += ((p.x - it.sprite.x) / (d || 1)) * 420 * dt;
       it.sprite.y += ((p.y - it.sprite.y) / (d || 1)) * 420 * dt;
     }
-    if (d < 30) {
+    if (d < 48) {
       gainGold(it.value);
       sfxPickup();
       it.sprite.destroy();

@@ -50,33 +50,35 @@ function buildDraftCards(isArcana) {
   var scene = G.scene;
   closeDraftUI();
   if (G.hud) hideBossBar();
-  var dim = scene.add.image(640, 360, 'arena').setTint(0x000000).setAlpha(0.72).setDepth(40);
+  var dim = scene.add.image(640, 360, 'arena').setTint(0x000000).setAlpha(0.72).setDepth(40).setScrollFactor(0);
   var title = scene.add.text(640, 150, isArcana ? 'ARCANA — CHOOSE ONE' : 'LEVEL UP — CHOOSE ONE', {
     fontFamily: 'Arial Black, Arial', fontSize: '34px', color: '#59f7ff',
-  }).setOrigin(0.5).setDepth(41);
+  }).setOrigin(0.5).setDepth(41).setScrollFactor(0);
   var cards = isArcana ? ARCANA_CARDS.slice() : rollDraftOptions();
   var group = { dim: dim, title: title, items: [], isArcana: isArcana, cards: cards };
   var xs = [320, 640, 960];
   for (var i = 0; i < 3; i++) {
     (function (opt, x) {
-      var frame = scene.add.image(x, 360, 'cardframe').setDisplaySize(250, 400).setDepth(41);
-      var icon = scene.add.image(x, 275, opt.icon).setDisplaySize(120, 120).setDepth(42);
-      var name = scene.add.text(x, 385, opt.name, {
+      // P1: cards 240x370 centred y335 (span 150..520) so the hero fits
+      // below them, kit v2 SS2 — hero small, centred under the cards.
+      var frame = scene.add.image(x, 335, 'cardframe').setDisplaySize(240, 370).setDepth(41).setScrollFactor(0);
+      var icon = scene.add.image(x, 250, opt.icon).setDisplaySize(120, 120).setDepth(42).setScrollFactor(0);
+      var name = scene.add.text(x, 360, opt.name, {
         fontFamily: 'Arial Black, Arial', fontSize: '22px', color: '#ffd24a',
         align: 'center', wordWrap: { width: 220 },
-      }).setOrigin(0.5).setDepth(42);
-      var lvl = scene.add.text(x, 428, opt.level === undefined ? '' : 'Lv' + opt.level, {
+      }).setOrigin(0.5).setDepth(42).setScrollFactor(0);
+      var lvl = scene.add.text(x, 403, opt.level === undefined ? '' : 'Lv' + opt.level, {
         fontFamily: 'Arial', fontSize: '24px', color: '#ffffff', align: 'center',
-      }).setOrigin(0.5).setDepth(42);
-      var desc = scene.add.text(x, 465, opt.desc, {
+      }).setOrigin(0.5).setDepth(42).setScrollFactor(0);
+      var desc = scene.add.text(x, 440, opt.desc, {
         fontFamily: 'Arial', fontSize: '17px', color: '#cfe8ff', align: 'center',
         // Inner card panel is ~185px wide: wrap at 180 so no line can ever
         // reach the card edge (210 let 199px single lines overflow it).
         wordWrap: { width: 180 },
-      }).setOrigin(0.5).setDepth(42);
-      var key = scene.add.text(x, 500, '[' + (i + 1) + ']', {
+      }).setOrigin(0.5).setDepth(42).setScrollFactor(0);
+      var key = scene.add.text(x, 475, '[' + (i + 1) + ']', {
         fontFamily: 'Arial', fontSize: '16px', color: '#8fa8c8', align: 'center',
-      }).setOrigin(0.5).setDepth(42);
+      }).setOrigin(0.5).setDepth(42).setScrollFactor(0);
       frame.setInteractive({ useHandCursor: true });
       frame.on('pointerover', function () { frame.setTint(0xffe9a8); });
       frame.on('pointerout', function () { frame.clearTint(); });
@@ -85,14 +87,19 @@ function buildDraftCards(isArcana) {
     })(cards[i], xs[i]);
   }
   if (!isArcana) {
-    var reroll = scene.add.text(640, 620, 'REROLL — ' + G.rerollCost + ' GOLD  [R]', {
+    var reroll = scene.add.text(640, 544, 'REROLL — ' + G.rerollCost + ' GOLD  [R]', {
       fontFamily: 'Arial Black, Arial', fontSize: '20px', color: '#ffd24a',
       backgroundColor: '#2a1040', padding: { x: 16, y: 8 },
-    }).setOrigin(0.5).setDepth(42).setInteractive({ useHandCursor: true });
+    }).setOrigin(0.5).setDepth(42).setScrollFactor(0).setInteractive({ useHandCursor: true });
     reroll.on('pointerdown', function () { rerollDraft(); });
     group.items.push(reroll);
     group.rerollText = reroll;
   }
+  // P1: the hero standing small below the cards, centred (kit v2 SS2).
+  // x 598..682 sits in the gap between the weapon slots (end x457) and the
+  // passive slots (start x875), so no slot is covered.
+  var draftHero = scene.add.image(640, 612, 'hero-down').setDisplaySize(84, 108).setDepth(41).setScrollFactor(0);
+  group.items.push(draftHero);
   G.draft = group;
   if (G.hud) refreshSlots();
 }
