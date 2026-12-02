@@ -1,0 +1,348 @@
+// VOID HARVEST — HUD: score, hearts, wave, timer, kills, combo, gold, XP bar,
+// weapon/passive slots, boss bar, toasts, damage numbers, title & game-over screens.
+function buildHUD() {
+  var scene = G.scene;
+  var h = { toasts: [], dmgPool: [] };
+  G.hud = h;
+
+  // --- top-left: hearts + gold ---
+  h.hearts = [];
+  for (var i = 0; i < 3; i++) {
+    var heart = scene.add.image(34 + i * 34, 26, 'icon-heart').setDisplaySize(28, 28).setDepth(20);
+    h.hearts.push(heart);
+  }
+  h.coinIcon = scene.add.image(30, 62, 'coin').setDisplaySize(24, 24).setDepth(20);
+  h.goldText = scene.add.text(48, 48, 'GOLD 0', {
+    fontFamily: 'Arial Black, Arial', fontSize: '22px', color: '#ffd24a',
+  }).setDepth(20);
+
+  // --- top-center: score / wave / time ---
+  h.scoreLabel = scene.add.text(640, 8, 'SCORE', {
+    fontFamily: 'Arial Black, Arial', fontSize: '16px', color: '#8fa8c8',
+  }).setOrigin(0.5, 0).setDepth(20);
+  h.scoreText = scene.add.text(640, 26, '0', {
+    fontFamily: 'Arial Black, Arial', fontSize: '34px', color: '#ffffff',
+  }).setOrigin(0.5, 0).setDepth(20);
+  h.waveText = scene.add.text(640, 66, 'WAVE 1', {
+    fontFamily: 'Arial Black, Arial', fontSize: '22px', color: '#59f7ff',
+  }).setOrigin(0.5, 0).setDepth(20);
+  h.timeText = scene.add.text(640, 92, 'TIME 00:00', {
+    fontFamily: 'Arial', fontSize: '18px', color: '#cfe8ff',
+  }).setOrigin(0.5, 0).setDepth(20);
+  h.rankChip = scene.add.text(640, 116, 'RANK: ROOKIE', {
+    fontFamily: 'Arial Black, Arial', fontSize: '13px', color: '#ffd24a',
+  }).setOrigin(0.5, 0).setDepth(20);
+
+  // --- top-right: kills + combo ---
+  h.killsText = scene.add.text(1264, 12, 'KILLS 0', {
+    fontFamily: 'Arial Black, Arial', fontSize: '24px', color: '#ffffff',
+  }).setOrigin(1, 0).setDepth(20);
+  h.comboText = scene.add.text(1264, 44, '', {
+    fontFamily: 'Arial Black, Arial', fontSize: '24px', color: '#ffd24a',
+  }).setOrigin(1, 0).setDepth(20);
+
+  // --- boss bar (hidden until a boss spawns) ---
+  h.bossBack = scene.add.image(640, 152, 'glow').setTint(0x1a0a2e).setDisplaySize(520, 16).setDepth(20).setVisible(false);
+  h.bossFill = scene.add.image(640, 152, 'glow').setTint(0xff2e4a).setDisplaySize(520, 16).setDepth(21).setVisible(false);
+  h.bossText = scene.add.text(640, 128, 'VOID LEVIATHAN', {
+    fontFamily: 'Arial Black, Arial', fontSize: '18px', color: '#ff5a6a',
+  }).setOrigin(0.5, 0).setDepth(20).setVisible(false);
+  h.bossPhase = scene.add.text(1160, 128, 'PHASE 1 OF 2', {
+    fontFamily: 'Arial Black, Arial', fontSize: '16px', color: '#ffd24a',
+  }).setOrigin(1, 0).setDepth(20).setVisible(false);
+
+  // --- bottom: XP bar ---
+  h.xpBack = scene.add.image(640, 700, 'glow').setTint(0x12081f).setDisplaySize(1240, 18).setDepth(20);
+  h.xpFill = scene.add.image(640, 700, 'glow').setTint(0x2ee6ff).setDisplaySize(10, 18).setDepth(21);
+  h.xpText = scene.add.text(640, 688, 'XP 0 / 100', {
+    fontFamily: 'Arial Black, Arial', fontSize: '13px', color: '#ffffff',
+    stroke: '#062a33', strokeThickness: 3,
+  }).setOrigin(0.5, 0).setDepth(22);
+
+  // --- bottom slots: weapons (left) + passives (right) ---
+  h.weaponSlots = [];
+  for (var wi = 0; wi < 8; wi++) {
+    var wx = 40 + wi * 56;
+    var wframe = scene.add.image(wx, 648, 'cardframe').setDisplaySize(50, 50).setDepth(20).setAlpha(0.9);
+    var wicon = scene.add.image(wx, 640, 'gem').setDisplaySize(30, 30).setDepth(21).setVisible(false);
+    var wpips = scene.add.text(wx, 664, '', {
+      fontFamily: 'Arial', fontSize: '12px', color: '#ffd24a',
+    }).setOrigin(0.5, 0).setDepth(21);
+    h.weaponSlots.push({ frame: wframe, icon: wicon, pips: wpips });
+  }
+  h.passiveSlots = [];
+  for (var pi = 0; pi < 6; pi++) {
+    var px = 900 + pi * 56;
+    var pframe = scene.add.image(px, 648, 'cardframe').setDisplaySize(50, 50).setDepth(20).setAlpha(0.9);
+    var picon = scene.add.image(px, 640, 'gem').setDisplaySize(30, 30).setDepth(21).setVisible(false);
+    var ppips = scene.add.text(px, 664, '', {
+      fontFamily: 'Arial', fontSize: '12px', color: '#ff9fe8',
+    }).setOrigin(0.5, 0).setDepth(21);
+    h.passiveSlots.push({ frame: pframe, icon: picon, pips: ppips });
+  }
+  // Arcana icon sits after the passive slots.
+  h.arcanaIcon = scene.add.image(1260, 648, 'icon-moon').setDisplaySize(40, 40).setDepth(21).setVisible(false);
+  h.arcanaLabel = scene.add.text(1260, 668, '', {
+    fontFamily: 'Arial', fontSize: '10px', color: '#ffd24a',
+  }).setOrigin(0.5, 0).setDepth(21);
+
+  // Evolution-ready badge.
+  h.evoBadge = scene.add.text(1180, 596, 'EVOLUTION READY', {
+    fontFamily: 'Arial Black, Arial', fontSize: '16px', color: '#1a0a2e',
+    backgroundColor: '#ffd24a', padding: { x: 10, y: 5 },
+  }).setOrigin(1, 0).setDepth(21).setVisible(false);
+
+  refreshTopHUD(); refreshXpBar(); refreshSlots();
+}
+
+function pipsText(level, max) {
+  var s = '';
+  for (var i = 0; i < max; i++) s += i < level ? '●' : '○';
+  return s;
+}
+
+function refreshTopHUD() {
+  var h = G.hud; if (!h) return;
+  var hearts = heartsShown();
+  for (var i = 0; i < 3; i++) h.hearts[i].setTint(i < hearts ? 0xffffff : 0x33222e);
+  h.goldText.setText('GOLD ' + G.gold);
+  h.scoreText.setText('' + G.score);
+  h.waveText.setText(isBossWave(G.wave) ? 'WAVE ' + G.wave + ' — BOSS' : 'WAVE ' + G.wave);
+  h.timeText.setText('TIME ' + fmtTime(G.time));
+  h.rankChip.setText('RANK: ' + rankFor(G.score));
+  h.killsText.setText('KILLS ' + G.kills);
+  h.comboText.setText(G.combo >= 2 ? 'COMBO x' + Math.min(G.combo, 18) : '');
+  h.evoBadge.setVisible(anyEvolutionReady());
+}
+
+function refreshXpBar() {
+  var h = G.hud; if (!h) return;
+  var frac = Math.max(0, Math.min(1, G.xp / G.xpNeed));
+  var w = Math.max(10, 1240 * frac);
+  h.xpFill.setDisplaySize(w, 18);
+  h.xpFill.setX(20 + w / 2);
+  h.xpText.setText('XP ' + G.xp + ' / ' + G.xpNeed);
+}
+
+function refreshSlots() {
+  var h = G.hud; if (!h) return;
+  for (var i = 0; i < 8; i++) {
+    var slot = h.weaponSlots[i], w = G.weapons[i];
+    if (w) {
+      var def = weaponDef(w.id);
+      slot.icon.setTexture(w.evolved ? (w.evoIcon || def.icon) : def.icon).setVisible(true);
+      slot.icon.setTint(w.evolved ? 0xffd24a : 0xffffff);
+      slot.pips.setText(pipsText(w.level, 5) + (w.evolved ? ' ★' : ''));
+    } else {
+      slot.icon.setVisible(false);
+      slot.pips.setText('');
+    }
+  }
+  for (var j = 0; j < 6; j++) {
+    var ps = h.passiveSlots[j], p = G.passives[j];
+    if (p) {
+      var pd = passiveDef(p.id);
+      ps.icon.setTexture(pd.icon).setVisible(true);
+      ps.pips.setText(pipsText(p.level, 5));
+    } else {
+      ps.icon.setVisible(false);
+      ps.pips.setText('');
+    }
+  }
+  if (G.arcana) {
+    var arc = null;
+    for (var k = 0; k < ARCANA_CARDS.length; k++) if (ARCANA_CARDS[k].id === G.arcana) arc = ARCANA_CARDS[k];
+    if (arc) {
+      h.arcanaIcon.setTexture(arc.icon).setVisible(true);
+      h.arcanaLabel.setText('ARCANA ' + G.arcanaName);
+    }
+  } else {
+    h.arcanaIcon.setVisible(false);
+    h.arcanaLabel.setText('');
+  }
+}
+
+function showBossBar() {
+  var h = G.hud; if (!h) return;
+  h.bossBack.setVisible(true); h.bossFill.setVisible(true);
+  h.bossText.setVisible(true); h.bossPhase.setVisible(true);
+  refreshBossBar();
+}
+
+function refreshBossBar() {
+  var h = G.hud; if (!h || !G.boss) return;
+  var frac = Math.max(0, G.boss.hp / G.boss.maxHp);
+  var w = Math.max(10, 520 * frac);
+  h.bossFill.setDisplaySize(w, 16);
+  h.bossFill.setX(640 - 260 + w / 2);
+  h.bossPhase.setText('PHASE ' + G.boss.phase + ' OF 2');
+}
+
+function hideBossBar() {
+  var h = G.hud; if (!h) return;
+  h.bossBack.setVisible(false); h.bossFill.setVisible(false);
+  h.bossText.setVisible(false); h.bossPhase.setVisible(false);
+}
+
+function showToast(text) {
+  var h = G.hud; if (!h) return;
+  var scene = G.scene;
+  // Stack: shift existing toasts up.
+  for (var i = 0; i < h.toasts.length; i++) h.toasts[i].y -= 30;
+  var t = scene.add.text(640, 560, text, {
+    fontFamily: 'Arial Black, Arial', fontSize: '20px', color: '#ffd24a',
+    backgroundColor: '#1a0a2ecc', padding: { x: 14, y: 6 },
+  }).setOrigin(0.5).setDepth(30);
+  h.toasts.push(t);
+  scene.tweens.add({
+    targets: t, alpha: 0, delay: 2000, duration: 400,
+    onComplete: function () {
+      var idx = h.toasts.indexOf(t);
+      if (idx >= 0) h.toasts.splice(idx, 1);
+      t.destroy();
+    },
+  });
+  while (h.toasts.length > 3) { var old = h.toasts.shift(); old.destroy(); }
+}
+
+function spawnDamageNumber(x, y, n, isCrit) {
+  var h = G.hud; if (!h) return;
+  var scene = G.scene;
+  var txt = scene.add.text(x, y, '' + n, {
+    fontFamily: 'Arial Black, Arial', fontSize: isCrit ? '26px' : '19px',
+    color: isCrit ? '#ffd24a' : '#ffffff', stroke: '#000000', strokeThickness: 4,
+  }).setOrigin(0.5).setDepth(25);
+  scene.tweens.add({
+    targets: txt, y: y - 44, alpha: 0, duration: 650,
+    onComplete: function () { txt.destroy(); },
+  });
+}
+
+// ---- title screen ----
+function buildTitle() {
+  var scene = G.scene;
+  var g = {};
+  g.dim = scene.add.image(640, 360, 'arena').setTint(0x000000).setAlpha(0.55).setDepth(40);
+  g.title = scene.add.text(640, 170, 'VOID HARVEST', {
+    fontFamily: 'Arial Black, Arial', fontSize: '72px', color: '#59f7ff',
+    stroke: '#12081f', strokeThickness: 8,
+  }).setOrigin(0.5).setDepth(41);
+  g.sub = scene.add.text(640, 250, 'WASD / ARROWS — MOVE. WEAPONS FIRE ON THEIR OWN.\nSURVIVE THE HORDE. HARVEST THE VOID.', {
+    fontFamily: 'Arial', fontSize: '20px', color: '#cfe8ff', align: 'center', lineSpacing: 8,
+  }).setOrigin(0.5).setDepth(41);
+  g.best = scene.add.text(640, 330, G.best > 0 ? 'BEST SCORE: ' + G.best : 'NO RUNS YET — GOOD LUCK, HARVESTER', {
+    fontFamily: 'Arial Black, Arial', fontSize: '18px', color: '#ffd24a',
+  }).setOrigin(0.5).setDepth(41);
+  g.start = scene.add.text(640, 420, '▶  START  [ENTER]', {
+    fontFamily: 'Arial Black, Arial', fontSize: '30px', color: '#1a0a2e',
+    backgroundColor: '#59f7ff', padding: { x: 26, y: 12 },
+  }).setOrigin(0.5).setDepth(41).setInteractive({ useHandCursor: true });
+  g.start.on('pointerdown', function () { startRun(); });
+  g.hint = scene.add.text(640, 500, '1-3 pick cards · R reroll draft · R restart · P pause · M mute', {
+    fontFamily: 'Arial', fontSize: '16px', color: '#8fa8c8',
+  }).setOrigin(0.5).setDepth(41);
+  g.hero = scene.add.image(640, 610, 'hero-down').setDisplaySize(84, 110).setDepth(41);
+  G.titleUI = g;
+}
+
+function hideTitle() {
+  if (!G.titleUI) return;
+  var g = G.titleUI;
+  [g.dim, g.title, g.sub, g.best, g.start, g.hint, g.hero].forEach(function (o) { o.destroy(); });
+  G.titleUI = null;
+}
+
+// ---- game over screen ----
+function buildGameOver() {
+  var scene = G.scene;
+  var g = {};
+  g.dim = scene.add.image(640, 360, 'arena').setTint(0x000000).setAlpha(0.78).setDepth(40);
+  g.title = scene.add.text(640, 74, 'GAME OVER', {
+    fontFamily: 'Arial Black, Arial', fontSize: '64px', color: '#ff5a2e',
+    stroke: '#12081f', strokeThickness: 8,
+  }).setOrigin(0.5).setDepth(41);
+  g.rank = scene.add.text(640, 140, 'RANK: ' + rankFor(G.score), {
+    fontFamily: 'Arial Black, Arial', fontSize: '26px', color: '#ffd24a',
+  }).setOrigin(0.5).setDepth(41);
+  g.score = scene.add.text(640, 178, 'FINAL SCORE ' + G.score, {
+    fontFamily: 'Arial Black, Arial', fontSize: '34px', color: '#ffffff',
+  }).setOrigin(0.5).setDepth(41);
+  var rows = [
+    ['WAVE REACHED', '' + G.wave, 'BEST COMBO', 'x' + G.bestCombo],
+    ['KILLS', '' + G.kills, 'EVOLUTIONS', '' + G.evolutions],
+    ['TIME SURVIVED', fmtTime(G.time), 'GOLD EARNED', '' + G.goldEarned],
+  ];
+  g.stats = [];
+  for (var r = 0; r < rows.length; r++) {
+    var y = 240 + r * 44;
+    g.stats.push(scene.add.text(330, y, rows[r][0], {
+      fontFamily: 'Arial Black, Arial', fontSize: '17px', color: '#8fa8c8',
+    }).setOrigin(0, 0.5).setDepth(41));
+    g.stats.push(scene.add.text(560, y, rows[r][1], {
+      fontFamily: 'Arial Black, Arial', fontSize: '24px', color: '#59f7ff',
+    }).setOrigin(1, 0.5).setDepth(41));
+    g.stats.push(scene.add.text(720, y, rows[r][2], {
+      fontFamily: 'Arial Black, Arial', fontSize: '17px', color: '#8fa8c8',
+    }).setOrigin(0, 0.5).setDepth(41));
+    g.stats.push(scene.add.text(950, y, rows[r][3], {
+      fontFamily: 'Arial Black, Arial', fontSize: '24px', color: '#59f7ff',
+    }).setOrigin(1, 0.5).setDepth(41));
+  }
+  // Build recap: weapon icons + level, gold tint for evolved; passives; arcana.
+  g.recapLabel = scene.add.text(330, 396, 'BUILD RECAP', {
+    fontFamily: 'Arial Black, Arial', fontSize: '17px', color: '#ffd24a',
+  }).setOrigin(0, 0.5).setDepth(41);
+  g.recap = [];
+  var rx = 330;
+  for (var wi = 0; wi < G.weapons.length; wi++) {
+    var w = G.weapons[wi], def = weaponDef(w.id);
+    var ic = scene.add.image(rx, 440, w.evolved ? (w.evoIcon || def.icon) : def.icon)
+      .setDisplaySize(46, 46).setDepth(41);
+    if (w.evolved) ic.setTint(0xffd24a);
+    var lv = scene.add.text(rx, 470, 'Lv' + w.level + (w.evolved ? ' EVO' : ''), {
+      fontFamily: 'Arial', fontSize: '12px', color: w.evolved ? '#ffd24a' : '#cfe8ff',
+    }).setOrigin(0.5, 0).setDepth(41);
+    g.recap.push(ic, lv);
+    rx += 62;
+  }
+  rx = 330;
+  for (var pi = 0; pi < G.passives.length; pi++) {
+    var p = G.passives[pi], pd = passiveDef(p.id);
+    var pic = scene.add.image(rx, 516, pd.icon).setDisplaySize(40, 40).setDepth(41);
+    var plv = scene.add.text(rx, 542, 'Lv' + p.level, {
+      fontFamily: 'Arial', fontSize: '12px', color: '#ff9fe8',
+    }).setOrigin(0.5, 0).setDepth(41);
+    g.recap.push(pic, plv);
+    rx += 56;
+  }
+  if (G.arcana) {
+    var arc = null;
+    for (var k = 0; k < ARCANA_CARDS.length; k++) if (ARCANA_CARDS[k].id === G.arcana) arc = ARCANA_CARDS[k];
+    if (arc) {
+      var aic = scene.add.image(950, 440, arc.icon).setDisplaySize(64, 64).setDepth(41);
+      var atv = scene.add.text(950, 480, 'ARCANA ' + G.arcanaName, {
+        fontFamily: 'Arial Black, Arial', fontSize: '14px', color: '#ffd24a',
+      }).setOrigin(0.5, 0).setDepth(41);
+      g.recap.push(aic, atv);
+    }
+  }
+  var feats = G.feats.length ? 'FEATS: ' + G.feats.join(' · ') : 'FEATS: none yet';
+  g.feats = scene.add.text(640, 596, feats, {
+    fontFamily: 'Arial', fontSize: '16px', color: '#cfe8ff', align: 'center',
+    wordWrap: { width: 900 },
+  }).setOrigin(0.5, 0).setDepth(41);
+  g.restart = scene.add.text(640, 646, 'PRESS R OR CLICK TO PLAY AGAIN', {
+    fontFamily: 'Arial Black, Arial', fontSize: '20px', color: '#59f7ff',
+  }).setOrigin(0.5).setDepth(41).setInteractive({ useHandCursor: true });
+  g.restart.on('pointerdown', function () { startRun(); });
+  G.gameOverUI = g;
+}
+
+function hideGameOver() {
+  if (!G.gameOverUI) return;
+  var g = G.gameOverUI;
+  [g.dim, g.title, g.rank, g.score, g.recapLabel, g.feats, g.restart].forEach(function (o) { o.destroy(); });
+  g.stats.forEach(function (o) { o.destroy(); });
+  g.recap.forEach(function (o) { o.destroy(); });
+  G.gameOverUI = null;
+}

@@ -69,6 +69,8 @@ def main():
     arena = next(p for f, p in raw_files.items() if "arena-bg" in f)
     sheet_a = next(p for f, p in raw_files.items() if "sprites-a" in f)
     sheet_b = next(p for f, p in raw_files.items() if "sprites-b" in f)
+    icons = next((p for f, p in raw_files.items() if "icons" in f), None)
+    card = next((p for f, p in raw_files.items() if "cardframe" in f), None)
 
     # Arena background: straight convert, resize to 1280x720 if needed.
     bg = Image.open(arena).convert("RGB")
@@ -89,6 +91,20 @@ def main():
     # Sheet B: 4x2 grid.
     names_b = ["gem", "coin", "chest", "glow", "slash", "bolt", "orb", "crown"]
     slice_sheet(sheet_b, 4, 2, names_b, OUT)
+
+    if icons:
+        names_c = [
+            "icon-scythe", "icon-wand", "icon-blaze", "icon-frost",
+            "icon-storm", "icon-orbit", "icon-ember", "icon-missile",
+            "icon-heart", "icon-boots", "icon-magnet", "icon-tome",
+            "icon-clover", "icon-moon", "icon-sun", "icon-star",
+        ]
+        slice_sheet(icons, 4, 4, names_c, OUT)
+
+    if card:
+        frame = trim(chroma_key(Image.open(card)))
+        frame.save(os.path.join(OUT, "cardframe.png"), optimize=True)
+        print(f"cardframe.png {frame.size}")
     print("done.")
 
 
