@@ -328,6 +328,14 @@ function hideTitle() {
 function buildGameOver() {
   var scene = G.scene;
   setHUDVisible(false);
+  // P3h: hide the LIVE player sprite. gameOver() clears enemies + boss
+  // but never hid G.player, so the standing hero (124x156 at the death
+  // spot, depth 10) kept rendering through the 0.18-alpha dim as a
+  // SECOND, upright hero above the big fallen hero (depth 41) — two
+  // heroes in one panel. The fallen hero below IS the death visual;
+  // the live sprite must not show. startRun() re-shows it
+  // (setVisible(true)), so hiding here cannot leak into the next run.
+  if (G.player) G.player.setVisible(false);
   // P3: stale toasts (boss-incoming / feat) would show through the dim and
   // clutter the recap — a game-over screen starts clean.
   var h0 = G.hud;
