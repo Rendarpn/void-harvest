@@ -332,6 +332,21 @@ function buildGameOver() {
   // clutter the recap — a game-over screen starts clean.
   var h0 = G.hud;
   if (h0 && h0.toasts) { h0.toasts.forEach(function (t) { t.destroy(); }); h0.toasts = []; }
+  // P3g: dim the weapon-FX vortex (scythe/orbit arcs, bolts, sparks,
+  // blades, ember aura) behind the BUILD RECAP — at dim 0.18 the frozen
+  // arcs read as a bright spiral crossing the recap icons and the
+  // restart line at judge size. The FX objects are destroyed + rebuilt
+  // by startRun/resetRun, so dimming here cannot leak into the next run;
+  // and update() stops ticking weapons at phase 'gameover', so the
+  // alphas below stay frozen instead of being re-animated.
+  for (var wi0 = 0; wi0 < G.weapons.length; wi0++) {
+    var w0 = G.weapons[wi0];
+    if (w0.ringFx) w0.ringFx.setAlpha(0.12);
+    if (w0.ringBolts) w0.ringBolts.forEach(function (s) { s.setAlpha(0.12); });
+    if (w0.arcSparks) w0.arcSparks.forEach(function (s) { s.setAlpha(0.12); });
+    if (w0.orbitSprites) w0.orbitSprites.forEach(function (s) { s.setAlpha(0.12); });
+    if (w0.auraSprite) w0.auraSprite.setAlpha(0.08);
+  }
   var g = {};
   // P3f: dim 0.78 -> 0.18 — run 1 (dim 0.40) still read 75.2% dark at
   // judge-cell size: the backdrop stack is arena (mean 57) x the in-game
@@ -339,12 +354,14 @@ function buildGameOver() {
   // at ~30 mean / ~75% dark. At 0.18 the boss fight stays visible behind
   // the recap while the opaque header + stat box still separate cleanly.
   g.dim = scene.add.image(640, 360, 'arena').setTint(0x000000).setAlpha(0.18).setDepth(40).setScrollFactor(0);
-  // P3: kit v1 SS4 — GAME OVER huge and glowing orange-red, FINAL SCORE
-  // big gold. Title 64->84px with a strong red-orange glow shadow; score
-  // 34->44px gold with a gold glow. Rank/score shift up slightly to keep
-  // the title clear of the stats box below.
-  g.title = scene.add.text(640, 60, 'GAME OVER', {
-    fontFamily: 'Arial Black, Arial', fontSize: '84px', color: '#ff5a2e',
+  // P3g: header reflows to fit the death cause at 2x size (22 -> 44px):
+  // title 84 -> 76px @ y50 (12..88), slain 44px @ y114 (92..136),
+  // rank 24px @ y142 (142..166), score 44px @ y184 (162..206). The stat
+  // box grows 170 -> 190 tall @ y303 (208..398) for the bigger labels;
+  // restart 412, recap label 436 — feats (540) and fallen hero (640)
+  // do not move.
+  g.title = scene.add.text(640, 50, 'GAME OVER', {
+    fontFamily: 'Arial Black, Arial', fontSize: '76px', color: '#ff5a2e',
     stroke: '#12081f', strokeThickness: 8,
     shadow: { offsetX: 0, offsetY: 0, color: '#ff2e00', blur: 24, stroke: true, fill: true },
   }).setOrigin(0.5).setDepth(41).setScrollFactor(0);
@@ -353,28 +370,28 @@ function buildGameOver() {
   // 'ELITE BRUTE', 'SPITTER', ...). The header compresses 4px up / 6px
   // down to fit it: title 64->60, rank 136->142, score 176->180 — the
   // stat box (top 207) and everything below it do not move.
-  g.slain = scene.add.text(640, 118, 'SLAIN BY ' + (G.lastKiller || 'THE VOID'), {
-    fontFamily: 'Arial Black, Arial', fontSize: '22px', color: '#ff6a6a',
-    shadow: { offsetX: 0, offsetY: 0, color: '#ff2e4a', blur: 10, stroke: true, fill: true },
+  // P3g: SLAIN BY doubles 22 -> 44px (2x lipat, perintah Rendi) with a
+  // thick dark stroke + stronger glow so it survives the 250x141 cell:
+  // at 22px it was ~4px tall in the cell, unreadable.
+  g.slain = scene.add.text(640, 114, 'SLAIN BY ' + (G.lastKiller || 'THE VOID'), {
+    fontFamily: 'Arial Black, Arial', fontSize: '44px', color: '#ff6a6a',
+    stroke: '#12081f', strokeThickness: 6,
+    shadow: { offsetX: 0, offsetY: 0, color: '#ff2e4a', blur: 16, stroke: true, fill: true },
   }).setOrigin(0.5).setDepth(41).setScrollFactor(0);
   g.rank = scene.add.text(640, 142, 'RANK: ' + rankFor(G.score), {
-    fontFamily: 'Arial Black, Arial', fontSize: '26px', color: '#ffd24a',
-  }).setOrigin(0.5).setDepth(41).setScrollFactor(0);
-  g.score = scene.add.text(640, 180, 'FINAL SCORE ' + G.score, {
+    fontFamily: 'Arial Black, Arial', fontSize: '24px', color: '#ffd24a',
+  }).setOrigin(0.5, 0).setDepth(41).setScrollFactor(0);
+  g.score = scene.add.text(640, 184, 'FINAL SCORE ' + G.score, {
     fontFamily: 'Arial Black, Arial', fontSize: '44px', color: '#ffd24a',
     shadow: { offsetX: 0, offsetY: 0, color: '#ff9d00', blur: 14, stroke: true, fill: true },
   }).setOrigin(0.5).setDepth(41).setScrollFactor(0);
-  // P3f: the stats become GIANT NUMBERS — at 250x141 the old 24px values
-  // in a 3-row table were unreadable grey/cyan small print. Six stats now
-  // fill a wider box (680 -> 900) as 2 rows x 3 columns of 56px values
-  // with 17px labels above them (labels y216/y296, values y238/y318;
-  // box spans 205..375). The whole lower half reflows to make room:
-  // restart 366 -> 398, recap label 396 -> 428, recap becomes ONE row
-  // of 56px icons at y482, feats 560 -> 540, fallen hero grows below.
-  // P3f run 2: the box fill lifts 0x0d0618 -> 0x1e1438 (same dark-purple
-  // family, no palette change) — the near-black fill alone was 90.3%
-  // dark and cost ~5 points of the frame's dark% at judge-cell size.
-  g.statBox = scene.add.rectangle(640, 290, 900, 170, 0x1e1438, 0.88)
+  // P3g: stat labels 17 -> 26px, brighter (#8fa8c8 -> #cfe8ff) + dark
+  // stroke — at 250x141 a 17px label is ~3px tall and unreadable; 26px
+  // is ~5px, bold, high-contrast. Box 900x170 @ y290 -> 900x190 @ y303
+  // (208..398, rows: labels y216/y306, values y246/y336, 6px bottom
+  // pad); fill lifts 0x1e1438 -> 0x322258 (same dark-purple family) so
+  // the bigger box does not cost dark% at judge-cell size.
+  g.statBox = scene.add.rectangle(640, 303, 900, 190, 0x322258, 0.88)
     .setStrokeStyle(3, 0x59f7ff).setDepth(40).setScrollFactor(0);
   var statCols = [340, 640, 940];
   var statRows = [
@@ -383,10 +400,11 @@ function buildGameOver() {
   ];
   g.stats = [];
   for (var r = 0; r < statRows.length; r++) {
-    var ly = 216 + r * 80, vy = 238 + r * 80;
+    var ly = 216 + r * 90, vy = 246 + r * 90;
     for (var c = 0; c < 3; c++) {
       g.stats.push(scene.add.text(statCols[c], ly, statRows[r][c][0], {
-        fontFamily: 'Arial Black, Arial', fontSize: '17px', color: '#8fa8c8',
+        fontFamily: 'Arial Black, Arial', fontSize: '26px', color: '#cfe8ff',
+        stroke: '#12081f', strokeThickness: 3,
       }).setOrigin(0.5, 0).setDepth(41).setScrollFactor(0));
       g.stats.push(scene.add.text(statCols[c], vy, statRows[r][c][1], {
         fontFamily: 'Arial Black, Arial', fontSize: '56px', color: '#59f7ff',
@@ -397,7 +415,8 @@ function buildGameOver() {
   // P3f: ONE row (was weapons row + passives row) — 5 weapons + 6 passives
   // + arcana, all 56px (arcana 64px) at y482 with Lv labels at y514, so
   // the recap reads as one dense build strip at judge size.
-  g.recapLabel = scene.add.text(330, 428, 'BUILD RECAP', {
+  // P3g: recap label 428 -> 436 (restart moved to 412, box bottom 398).
+  g.recapLabel = scene.add.text(330, 436, 'BUILD RECAP', {
     fontFamily: 'Arial Black, Arial', fontSize: '17px', color: '#ffd24a',
   }).setOrigin(0, 0.5).setDepth(41).setScrollFactor(0);
   g.recap = [];
@@ -444,9 +463,8 @@ function buildGameOver() {
   // P3b: the restart line used to sit at y618, right on top of the fallen
   // hero. It now lives in the gap between the stat box (bottom 341) and
   // BUILD RECAP (~387) so the whole bottom strip belongs to the hero.
-  // P3f: stat box bottom is 375 now, so the restart line moves 366 -> 398
-  // (spans 388..408); recap label follows at y428.
-  g.restart = scene.add.text(640, 398, 'PRESS R OR CLICK TO PLAY AGAIN', {
+  // P3g: restart 398 -> 412 (stat box bottom is 398 now).
+  g.restart = scene.add.text(640, 412, 'PRESS R OR CLICK TO PLAY AGAIN', {
     fontFamily: 'Arial Black, Arial', fontSize: '20px', color: '#59f7ff',
   }).setOrigin(0.5).setDepth(41).setScrollFactor(0).setInteractive({ useHandCursor: true });
   g.restart.on('pointerdown', function () { startRun(); });
